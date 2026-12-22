@@ -1,0 +1,2365 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>SmartStudy – AI-Powered Student Learning Platform</title>
+
+  <!-- Google Fonts: Inter -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet" />
+
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: { sans: ['Inter', 'sans-serif'] },
+          colors: {
+            brand: {
+              50: '#eef2ff',
+              100: '#e0e7ff',
+              500: '#6366f1',
+              600: '#4f46e5',
+              700: '#4338ca',
+            }
+          }
+        }
+      }
+    };
+  </script>
+
+  <!-- Font Awesome Icons -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" />
+
+  <!-- Chart.js for Performance Analytics -->
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+
+  <style>
+    /* Custom scrollbar for clean academic aesthetic */
+    ::-webkit-scrollbar { width: 6px; height: 6px; }
+    ::-webkit-scrollbar-track { background: #f8fafc; }
+    ::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 9999px; }
+    ::-webkit-scrollbar-thumb:hover { background: #94a3b8; }
+
+    .fade-in { animation: fadeIn 0.25s ease-out; }
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(6px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+  </style>
+</head>
+<body class="bg-slate-50 text-slate-800 font-sans antialiased selection:bg-indigo-100 selection:text-indigo-800">
+
+  <!-- ==================== TOAST NOTIFICATION CONTAINER ==================== -->
+  <div id="toast-container" class="fixed top-4 right-4 z-50 flex flex-col gap-2 max-w-sm w-full pointer-events-none"></div>
+
+  <!-- ==================== CUSTOM CONFIRMATION / INFO MODAL ==================== -->
+  <div id="custom-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/50 backdrop-blur-xs p-4">
+    <div class="bg-white rounded-2xl shadow-xl border border-slate-200 max-w-md w-full p-6 fade-in">
+      <div class="flex items-start gap-3">
+        <div id="modal-icon-wrap" class="w-10 h-10 rounded-xl bg-indigo-50 text-indigo-600 flex items-center justify-center shrink-0">
+          <i id="modal-icon" class="fa-solid fa-circle-info text-lg"></i>
+        </div>
+        <div class="flex-1">
+          <h3 id="modal-title" class="text-lg font-bold text-slate-900">Confirm Action</h3>
+          <p id="modal-message" class="text-sm text-slate-600 mt-1 leading-relaxed"></p>
+        </div>
+      </div>
+      <div id="modal-actions" class="mt-6 flex items-center justify-end gap-2.5">
+        <button id="modal-cancel-btn" class="px-4 py-2 rounded-xl text-sm font-medium text-slate-600 hover:bg-slate-100 transition">Cancel</button>
+        <button id="modal-confirm-btn" class="px-4 py-2 rounded-xl text-sm font-semibold bg-indigo-600 text-white hover:bg-indigo-700 transition shadow-xs">Confirm</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== AUTHENTICATION / ONBOARDING VIEW ==================== -->
+  <div id="auth-screen" class="min-h-screen flex items-center justify-center p-4 bg-gradient-to-br from-slate-50 via-indigo-50/40 to-emerald-50/30">
+    <div class="max-w-4xl w-full grid grid-cols-1 lg:grid-cols-2 bg-white rounded-3xl shadow-xl border border-slate-200/80 overflow-hidden fade-in">
+      <!-- Left Branding Panel -->
+      <div class="bg-indigo-600 text-white p-8 lg:p-10 flex flex-col justify-between relative overflow-hidden">
+        <div class="absolute -top-20 -right-20 w-64 h-64 rounded-full bg-indigo-500/40 blur-2xl"></div>
+        <div class="absolute -bottom-20 -left-20 w-64 h-64 rounded-full bg-emerald-400/20 blur-2xl"></div>
+
+        <div class="relative z-10">
+          <div class="inline-flex items-center gap-2.5 bg-white/15 backdrop-blur-xs px-3.5 py-1.5 rounded-full text-xs font-semibold tracking-wide mb-6">
+            <i class="fa-solid fa-graduation-cap text-emerald-300"></i>
+            <span>CLASSES 6 – 12 EXAM PREP</span>
+          </div>
+          <h1 class="text-3xl lg:text-4xl font-extrabold tracking-tight leading-tight">
+            SmartStudy
+          </h1>
+          <p class="text-indigo-100 mt-3 text-sm lg:text-base leading-relaxed">
+            Your AI-powered learning companion. Generate custom practice quizzes, organize notes, pinpoint weak topics, and get instant step-by-step explanations.
+          </p>
+        </div>
+
+        <div class="relative z-10 mt-8 space-y-3 text-sm text-indigo-50">
+          <div class="flex items-center gap-3">
+            <span class="w-8 h-8 rounded-lg bg-white/15 flex items-center justify-center"><i class="fa-solid fa-wand-magic-sparkles text-emerald-300"></i></span>
+            <span>AI-Generated MCQs & Revision Notes</span>
+          </div>
+          <div class="flex items-center gap-3">
+            <span class="w-8 h-8 rounded-lg bg-white/15 flex items-center justify-center"><i class="fa-solid fa-chart-line text-emerald-300"></i></span>
+            <span>Subject & Topic Mastery Analytics</span>
+          </div>
+          <div class="flex items-center gap-3">
+            <span class="w-8 h-8 rounded-lg bg-white/15 flex items-center justify-center"><i class="fa-solid fa-robot text-emerald-300"></i></span>
+            <span>24/7 AI Tutor for Concepts & Mistakes</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Right Login / Setup Form -->
+      <div class="p-8 lg:p-10 flex flex-col justify-center">
+        <div class="mb-6">
+          <h2 id="auth-heading" class="text-2xl font-bold text-slate-900">Welcome, Student!</h2>
+          <p class="text-sm text-slate-500 mt-1">Sign in or set up your study profile to get started.</p>
+        </div>
+
+        <!-- Mode Tabs -->
+        <div class="grid grid-cols-2 bg-slate-100 p-1 rounded-xl mb-6">
+          <button type="button" id="tab-quick" onclick="setAuthTab('quick')" class="py-2 text-sm font-semibold rounded-lg bg-white text-indigo-600 shadow-xs transition">Quick / Demo Login</button>
+          <button type="button" id="tab-email" onclick="setAuthTab('email')" class="py-2 text-sm font-semibold rounded-lg text-slate-600 hover:text-slate-900 transition">Email & Password</button>
+        </div>
+
+        <!-- Quick / Guest Student Form -->
+        <form id="quick-auth-form" class="space-y-4">
+          <div>
+            <label class="block text-xs font-semibold text-slate-600 uppercase tracking-wider mb-1.5">Student Name</label>
+            <input type="text" id="quick-name" required placeholder="e.g., Aarav Sharma" value="Aarav Sharma"
+              class="w-full px-4 py-2.5 rounded-xl border border-slate-200 focus:border-indigo-500 focus:ring-2 focus:ring-indigo-100 outline-none text-sm transition" />
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-600 uppercase tracking-wider mb-1.5">Select Your Class</label>
+            <select id="quick-class" class="w-full px-4 py-2.5 rounded-xl border border-slate-200 focus:border-indigo-500 focus:ring-2 focus:ring-indigo-100 outline-none text-sm bg-white transition">
+              <option value="6">Class 6</option>
+              <option value="7">Class 7</option>
+              <option value="8">Class 8</option>
+              <option value="9">Class 9</option>
+              <option value="10" selected>Class 10 (Board Prep)</option>
+              <option value="11">Class 11</option>
+              <option value="12">Class 12 (Board Prep)</option>
+            </select>
+          </div>
+          <button type="submit" id="quick-submit-btn"
+            class="w-full py-3 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-semibold text-sm shadow-sm transition flex items-center justify-center gap-2">
+            <span>Enter SmartStudy Dashboard</span>
+            <i class="fa-solid fa-arrow-right"></i>
+          </button>
+        </form>
+
+        <!-- Email / Password Form -->
+        <form id="email-auth-form" class="space-y-4 hidden">
+          <div>
+            <label class="block text-xs font-semibold text-slate-600 uppercase tracking-wider mb-1.5">Full Name (for Sign Up)</label>
+            <input type="text" id="email-name" placeholder="e.g., Priya Patel"
+              class="w-full px-4 py-2.5 rounded-xl border border-slate-200 focus:border-indigo-500 focus:ring-2 focus:ring-indigo-100 outline-none text-sm transition" />
+          </div>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div>
+              <label class="block text-xs font-semibold text-slate-600 uppercase tracking-wider mb-1.5">Email</label>
+              <input type="email" id="auth-email" required placeholder="student@school.edu"
+                class="w-full px-4 py-2.5 rounded-xl border border-slate-200 focus:border-indigo-500 focus:ring-2 focus:ring-indigo-100 outline-none text-sm transition" />
+            </div>
+            <div>
+              <label class="block text-xs font-semibold text-slate-600 uppercase tracking-wider mb-1.5">Class</label>
+              <select id="email-class" class="w-full px-4 py-2.5 rounded-xl border border-slate-200 focus:border-indigo-500 focus:ring-2 focus:ring-indigo-100 outline-none text-sm bg-white transition">
+                <option value="6">Class 6</option>
+                <option value="7">Class 7</option>
+                <option value="8">Class 8</option>
+                <option value="9">Class 9</option>
+                <option value="10" selected>Class 10</option>
+                <option value="11">Class 11</option>
+                <option value="12">Class 12</option>
+              </select>
+            </div>
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-600 uppercase tracking-wider mb-1.5">Password</label>
+            <input type="password" id="auth-password" required minlength="6" placeholder="Minimum 6 characters"
+              class="w-full px-4 py-2.5 rounded-xl border border-slate-200 focus:border-indigo-500 focus:ring-2 focus:ring-indigo-100 outline-none text-sm transition" />
+          </div>
+          <div class="grid grid-cols-2 gap-3 pt-1">
+            <button type="button" onclick="handleEmailAuth('signin')"
+              class="py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-semibold text-sm transition">
+              Sign In
+            </button>
+            <button type="button" onclick="handleEmailAuth('signup')"
+              class="py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-semibold text-sm transition">
+              Create Account
+            </button>
+          </div>
+        </form>
+
+        <p id="auth-status" class="text-xs text-slate-400 text-center mt-5">
+          <i class="fa-solid fa-shield-halved text-emerald-500 mr-1"></i>
+          Progress, notes & quiz analytics sync automatically.
+        </p>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== MAIN APPLICATION SHELL ==================== -->
+  <div id="app-shell" class="hidden min-h-screen flex bg-slate-50">
+
+    <!-- Mobile Sidebar Backdrop -->
+    <div id="sidebar-backdrop" onclick="toggleMobileSidebar(false)" class="fixed inset-0 bg-slate-900/40 z-30 hidden lg:hidden"></div>
+
+    <!-- Sidebar Navigation -->
+    <aside id="sidebar" class="fixed lg:sticky top-0 left-0 z-40 h-screen w-64 bg-white border-r border-slate-200 flex flex-col transform -translate-x-full lg:translate-x-0 transition-transform duration-200">
+      <!-- Logo -->
+      <div class="h-16 px-5 flex items-center justify-between border-b border-slate-100">
+        <div class="flex items-center gap-2.5">
+          <div class="w-9 h-9 rounded-xl bg-indigo-600 text-white flex items-center justify-center shadow-xs">
+            <i class="fa-solid fa-graduation-cap text-base"></i>
+          </div>
+          <div>
+            <span class="font-extrabold text-slate-900 tracking-tight text-lg block leading-none">SmartStudy</span>
+            <span class="text-[11px] font-medium text-indigo-600">AI Learning Platform</span>
+          </div>
+        </div>
+        <button onclick="toggleMobileSidebar(false)" class="lg:hidden text-slate-400 hover:text-slate-700 p-1">
+          <i class="fa-solid fa-xmark text-lg"></i>
+        </button>
+      </div>
+
+      <!-- Student Profile Mini Card -->
+      <div class="p-4 border-b border-slate-100">
+        <div class="bg-slate-50 rounded-xl p-3 border border-slate-200/70 flex items-center gap-3">
+          <div id="sidebar-avatar" class="w-10 h-10 rounded-full bg-indigo-100 text-indigo-700 font-bold flex items-center justify-center text-sm shrink-0">
+            AS
+          </div>
+          <div class="min-w-0 flex-1">
+            <p id="sidebar-name" class="text-sm font-bold text-slate-900 truncate">Student</p>
+            <div class="flex items-center gap-1.5 mt-0.5">
+              <span id="sidebar-class" class="text-xs font-semibold text-indigo-600 bg-indigo-50 px-2 py-0.5 rounded-md">Class 10</span>
+              <span id="cloud-badge" class="text-[10px] text-emerald-600 font-medium"><i class="fa-solid fa-cloud-check"></i> Synced</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Navigation Links -->
+      <nav class="flex-1 overflow-y-auto p-3 space-y-1">
+        <button onclick="navigate('dashboard')" data-nav="dashboard" class="nav-btn w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-medium transition">
+          <i class="fa-solid fa-house w-5 text-center"></i>
+          <span>Dashboard</span>
+        </button>
+        <button onclick="navigate('curriculum')" data-nav="curriculum" class="nav-btn w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-medium transition">
+          <i class="fa-solid fa-book-open w-5 text-center"></i>
+          <span>Subjects & Topics</span>
+        </button>
+        <button onclick="navigate('notes')" data-nav="notes" class="nav-btn w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-medium transition">
+          <i class="fa-solid fa-note-sticky w-5 text-center"></i>
+          <span>Study Notes</span>
+        </button>
+        <button onclick="navigate('quiz')" data-nav="quiz" class="nav-btn w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-medium transition">
+          <i class="fa-solid fa-stopwatch w-5 text-center"></i>
+          <span>AI Quiz & Tests</span>
+        </button>
+        <button onclick="navigate('analytics')" data-nav="analytics" class="nav-btn w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-medium transition">
+          <i class="fa-solid fa-chart-column w-5 text-center"></i>
+          <span>Analytics</span>
+        </button>
+        <button onclick="navigate('weak-topics')" data-nav="weak-topics" class="nav-btn w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-medium transition">
+          <i class="fa-solid fa-bullseye w-5 text-center"></i>
+          <span>Weak Topics</span>
+          <span id="nav-weak-badge" class="ml-auto hidden text-[11px] font-bold bg-rose-100 text-rose-700 px-2 py-0.5 rounded-full">0</span>
+        </button>
+        <button onclick="navigate('assistant')" data-nav="assistant" class="nav-btn w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-medium transition">
+          <i class="fa-solid fa-robot w-5 text-center"></i>
+          <span>AI Study Assistant</span>
+        </button>
+      </nav>
+
+      <!-- Bottom Actions -->
+      <div class="p-3 border-t border-slate-100 space-y-1">
+        <button onclick="openClassSwitcher()" class="w-full flex items-center gap-3 px-3.5 py-2 rounded-xl text-xs font-medium text-slate-600 hover:bg-slate-100 transition">
+          <i class="fa-solid fa-sliders w-5 text-center"></i>
+          <span>Switch Class (6–12)</span>
+        </button>
+        <button onclick="handleLogout()" class="w-full flex items-center gap-3 px-3.5 py-2 rounded-xl text-xs font-medium text-rose-600 hover:bg-rose-50 transition">
+          <i class="fa-solid fa-right-from-bracket w-5 text-center"></i>
+          <span>Sign Out</span>
+        </button>
+      </div>
+    </aside>
+
+    <!-- Main Content Wrapper -->
+    <div class="flex-1 flex flex-col min-w-0">
+      <!-- Top Header -->
+      <header class="h-16 bg-white/90 backdrop-blur-xs border-b border-slate-200 sticky top-0 z-20 px-4 sm:px-6 flex items-center justify-between">
+        <div class="flex items-center gap-3">
+          <button onclick="toggleMobileSidebar(true)" class="lg:hidden p-2 rounded-xl text-slate-600 hover:bg-slate-100">
+            <i class="fa-solid fa-bars text-lg"></i>
+          </button>
+          <h1 id="page-title" class="text-lg sm:text-xl font-bold text-slate-900">Dashboard</h1>
+        </div>
+        <div class="flex items-center gap-2 sm:gap-3">
+          <button onclick="navigate('quiz')" class="hidden sm:inline-flex items-center gap-2 px-3.5 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-semibold shadow-xs transition">
+            <i class="fa-solid fa-wand-magic-sparkles"></i>
+            <span>New AI Quiz</span>
+          </button>
+          <button onclick="navigate('assistant')" class="inline-flex items-center gap-2 px-3 py-2 rounded-xl bg-emerald-50 hover:bg-emerald-100 text-emerald-700 border border-emerald-200 text-xs font-semibold transition">
+            <i class="fa-solid fa-robot"></i>
+            <span class="hidden sm:inline">Ask AI Tutor</span>
+          </button>
+        </div>
+      </header>
+
+      <!-- Dynamic Views Container -->
+      <main class="flex-1 p-4 sm:p-6 lg:p-8 max-w-7xl w-full mx-auto">
+
+        <!-- ==================== VIEW 1: DASHBOARD ==================== -->
+        <section id="view-dashboard" class="view-section space-y-6 fade-in">
+          <!-- Welcome Banner -->
+          <div class="bg-gradient-to-r from-indigo-600 to-indigo-700 rounded-2xl p-6 text-white shadow-sm flex flex-col md:flex-row md:items-center justify-between gap-4">
+            <div>
+              <p class="text-indigo-200 text-xs font-semibold uppercase tracking-wider">Academic Overview</p>
+              <h2 id="dash-greeting" class="text-2xl font-bold mt-1">Welcome back, Student!</h2>
+              <p class="text-indigo-100 text-sm mt-1">Stay consistent with daily practice tests and AI revision notes.</p>
+            </div>
+            <div class="flex flex-wrap gap-2">
+              <button onclick="navigate('quiz')" class="px-4 py-2.5 rounded-xl bg-white text-indigo-700 font-semibold text-sm hover:bg-indigo-50 transition shadow-xs">
+                <i class="fa-solid fa-play mr-1.5"></i> Start Practice Test
+              </button>
+              <button onclick="navigate('notes')" class="px-4 py-2.5 rounded-xl bg-indigo-500/40 text-white font-semibold text-sm hover:bg-indigo-500/60 border border-white/20 transition">
+                <i class="fa-solid fa-book mr-1.5"></i> Open Notes
+              </button>
+            </div>
+          </div>
+
+          <!-- KPI Cards -->
+          <div class="grid grid-cols-2 lg:grid-cols-4 gap-4">
+            <div class="bg-white rounded-2xl p-5 border border-slate-200 shadow-2xs">
+              <div class="flex items-center justify-between">
+                <span class="text-xs font-semibold text-slate-500 uppercase">Overall Accuracy</span>
+                <span class="w-8 h-8 rounded-lg bg-emerald-50 text-emerald-600 flex items-center justify-center"><i class="fa-solid fa-bullseye"></i></span>
+              </div>
+              <p id="kpi-accuracy" class="text-2xl sm:text-3xl font-extrabold text-slate-900 mt-3">--%</p>
+              <p class="text-xs text-slate-500 mt-1">Across all completed quizzes</p>
+            </div>
+
+            <div class="bg-white rounded-2xl p-5 border border-slate-200 shadow-2xs">
+              <div class="flex items-center justify-between">
+                <span class="text-xs font-semibold text-slate-500 uppercase">Tests Completed</span>
+                <span class="w-8 h-8 rounded-lg bg-indigo-50 text-indigo-600 flex items-center justify-center"><i class="fa-solid fa-clipboard-check"></i></span>
+              </div>
+              <p id="kpi-tests" class="text-2xl sm:text-3xl font-extrabold text-slate-900 mt-3">0</p>
+              <p class="text-xs text-slate-500 mt-1">Quizzes & timed tests</p>
+            </div>
+
+            <div class="bg-white rounded-2xl p-5 border border-slate-200 shadow-2xs">
+              <div class="flex items-center justify-between">
+                <span class="text-xs font-semibold text-slate-500 uppercase">Study Streak</span>
+                <span class="w-8 h-8 rounded-lg bg-amber-50 text-amber-600 flex items-center justify-center"><i class="fa-solid fa-fire"></i></span>
+              </div>
+              <p id="kpi-streak" class="text-2xl sm:text-3xl font-extrabold text-slate-900 mt-3">1 Day</p>
+              <p class="text-xs text-slate-500 mt-1">Keep your momentum going</p>
+            </div>
+
+            <div class="bg-white rounded-2xl p-5 border border-slate-200 shadow-2xs">
+              <div class="flex items-center justify-between">
+                <span class="text-xs font-semibold text-slate-500 uppercase">Weak Topics</span>
+                <span class="w-8 h-8 rounded-lg bg-rose-50 text-rose-600 flex items-center justify-center"><i class="fa-solid fa-triangle-exclamation"></i></span>
+              </div>
+              <p id="kpi-weak" class="text-2xl sm:text-3xl font-extrabold text-slate-900 mt-3">0</p>
+              <p class="text-xs text-slate-500 mt-1">Topics below 60% accuracy</p>
+            </div>
+          </div>
+
+          <!-- Two Column Dashboard Content -->
+          <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+            <!-- Weak Topic Alerts + Quick Launcher -->
+            <div class="lg:col-span-2 space-y-6">
+              <!-- Weak Topic Alerts -->
+              <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-2xs">
+                <div class="flex items-center justify-between mb-4">
+                  <h3 class="font-bold text-slate-900 flex items-center gap-2">
+                    <i class="fa-solid fa-triangle-exclamation text-rose-500"></i>
+                    Weak Topic Alerts
+                  </h3>
+                  <button onclick="navigate('weak-topics')" class="text-xs font-semibold text-indigo-600 hover:underline">View All</button>
+                </div>
+                <div id="dash-weak-list" class="space-y-2.5"></div>
+              </div>
+
+              <!-- Recent Activity -->
+              <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-2xs">
+                <div class="flex items-center justify-between mb-4">
+                  <h3 class="font-bold text-slate-900 flex items-center gap-2">
+                    <i class="fa-solid fa-clock-rotate-left text-indigo-500"></i>
+                    Recent Quiz Activity
+                  </h3>
+                  <button onclick="navigate('analytics')" class="text-xs font-semibold text-indigo-600 hover:underline">Analytics</button>
+                </div>
+                <div id="dash-recent-list" class="space-y-2.5"></div>
+              </div>
+            </div>
+
+            <!-- Quick Quiz Launcher -->
+            <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-2xs h-fit">
+              <h3 class="font-bold text-slate-900 flex items-center gap-2 mb-4">
+                <i class="fa-solid fa-bolt text-amber-500"></i>
+                Quick-Start Quiz
+              </h3>
+              <div class="space-y-3.5">
+                <div>
+                  <label class="block text-xs font-semibold text-slate-600 mb-1">Subject</label>
+                  <select id="dash-quick-subject" onchange="populateDashQuickTopics()" class="w-full px-3 py-2 rounded-xl border border-slate-200 text-sm bg-white outline-none focus:border-indigo-500"></select>
+                </div>
+                <div>
+                  <label class="block text-xs font-semibold text-slate-600 mb-1">Topic</label>
+                  <select id="dash-quick-topic" class="w-full px-3 py-2 rounded-xl border border-slate-200 text-sm bg-white outline-none focus:border-indigo-500"></select>
+                </div>
+                <div>
+                  <label class="block text-xs font-semibold text-slate-600 mb-1">Difficulty</label>
+                  <select id="dash-quick-diff" class="w-full px-3 py-2 rounded-xl border border-slate-200 text-sm bg-white outline-none focus:border-indigo-500">
+                    <option value="Easy">Easy</option>
+                    <option value="Medium" selected>Medium</option>
+                    <option value="Hard">Hard</option>
+                  </select>
+                </div>
+                <button onclick="launchQuickQuizFromDashboard()" class="w-full py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-semibold text-sm transition shadow-xs">
+                  <i class="fa-solid fa-wand-magic-sparkles mr-1.5"></i> Generate 5-Q AI Quiz
+                </button>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- ==================== VIEW 2: CURRICULUM (SUBJECTS, CHAPTERS & TOPICS) ==================== -->
+        <section id="view-curriculum" class="view-section hidden space-y-6 fade-in">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <div>
+              <h2 class="text-xl font-bold text-slate-900">Subjects, Chapters & Topics</h2>
+              <p class="text-sm text-slate-500">Manage your syllabus for <span id="curr-class-label" class="font-semibold text-indigo-600">Class 10</span>.</p>
+            </div>
+            <button onclick="toggleAddSubjectForm()" class="px-4 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-semibold transition shadow-xs self-start">
+              <i class="fa-solid fa-plus mr-1.5"></i> Add Subject
+            </button>
+          </div>
+
+          <!-- Add Subject Inline Form -->
+          <div id="add-subject-form" class="hidden bg-white rounded-2xl border border-indigo-200 p-5 shadow-xs">
+            <h3 class="text-sm font-bold text-slate-900 mb-3">Create New Subject</h3>
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+              <input type="text" id="new-subject-name" placeholder="Subject Name (e.g., Computer Science)" class="px-3.5 py-2 rounded-xl border border-slate-200 text-sm outline-none focus:border-indigo-500 sm:col-span-2" />
+              <div class="flex gap-2">
+                <button onclick="addSubject()" class="flex-1 py-2 rounded-xl bg-indigo-600 text-white text-sm font-semibold hover:bg-indigo-700 transition">Save</button>
+                <button onclick="toggleAddSubjectForm()" class="px-3 py-2 rounded-xl bg-slate-100 text-slate-600 text-sm font-medium hover:bg-slate-200 transition">Cancel</button>
+              </div>
+            </div>
+          </div>
+
+          <!-- Subjects Accordion Grid -->
+          <div id="curriculum-list" class="grid grid-cols-1 lg:grid-cols-2 gap-5"></div>
+        </section>
+
+        <!-- ==================== VIEW 3: STUDY MATERIAL & NOTES ==================== -->
+        <section id="view-notes" class="view-section hidden space-y-6 fade-in">
+          <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+            <!-- Left: Notes List & Search -->
+            <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-2xs flex flex-col h-[calc(100vh-10rem)]">
+              <div class="flex items-center justify-between mb-3">
+                <h2 class="font-bold text-slate-900">My Study Notes</h2>
+                <button onclick="createNewNote()" class="px-3 py-1.5 rounded-lg bg-indigo-600 text-white text-xs font-semibold hover:bg-indigo-700 transition">
+                  <i class="fa-solid fa-plus mr-1"></i> New Note
+                </button>
+              </div>
+              <div class="space-y-2 mb-3">
+                <div class="relative">
+                  <i class="fa-solid fa-magnifying-glass absolute left-3 top-1/2 -translate-y-1/2 text-slate-400 text-xs"></i>
+                  <input type="text" id="notes-search" oninput="renderNotesList()" placeholder="Search notes..." class="w-full pl-8 pr-3 py-2 rounded-xl border border-slate-200 text-sm outline-none focus:border-indigo-500" />
+                </div>
+                <select id="notes-filter-subject" onchange="renderNotesList()" class="w-full px-3 py-2 rounded-xl border border-slate-200 text-xs bg-white outline-none focus:border-indigo-500">
+                  <option value="ALL">All Subjects</option>
+                </select>
+              </div>
+              <div id="notes-list" class="flex-1 overflow-y-auto space-y-2 pr-1"></div>
+            </div>
+
+            <!-- Right: Note Editor + AI Summarize -->
+            <div class="lg:col-span-2 bg-white rounded-2xl border border-slate-200 p-5 sm:p-6 shadow-2xs flex flex-col">
+              <div class="flex flex-wrap items-center justify-between gap-2 pb-4 border-b border-slate-100">
+                <h3 id="note-editor-heading" class="font-bold text-slate-900">Create / Edit Study Note</h3>
+                <div class="flex flex-wrap items-center gap-2">
+                  <button id="ai-notes-btn" onclick="generateAINotes()" class="px-3.5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold transition flex items-center gap-1.5 shadow-xs">
+                    <i class="fa-solid fa-wand-magic-sparkles"></i>
+                    <span>AI Generate Revision Notes</span>
+                  </button>
+                  <button onclick="saveCurrentNote()" class="px-3.5 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-semibold transition shadow-xs">
+                    <i class="fa-solid fa-floppy-disk mr-1"></i> Save Note
+                  </button>
+                  <button id="delete-note-btn" onclick="deleteCurrentNote()" class="hidden px-3 py-2 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-600 text-xs font-semibold transition">
+                    <i class="fa-solid fa-trash"></i>
+                  </button>
+                </div>
+              </div>
+
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 mt-4">
+                <div>
+                  <label class="block text-xs font-semibold text-slate-600 mb-1">Subject</label>
+                  <select id="note-subject" onchange="populateNoteTopics()" class="w-full px-3 py-2 rounded-xl border border-slate-200 text-sm bg-white outline-none focus:border-indigo-500"></select>
+                </div>
+                <div>
+                  <label class="block text-xs font-semibold text-slate-600 mb-1">Chapter / Topic</label>
+                  <select id="note-topic" class="w-full px-3 py-2 rounded-xl border border-slate-200 text-sm bg-white outline-none focus:border-indigo-500"></select>
+                </div>
+              </div>
+
+              <div class="mt-3">
+                <label class="block text-xs font-semibold text-slate-600 mb-1">Note Title</label>
+                <input type="text" id="note-title" placeholder="e.g., Quadratic Formula & Discriminant Rules" class="w-full px-3.5 py-2 rounded-xl border border-slate-200 text-sm font-medium outline-none focus:border-indigo-500" />
+              </div>
+
+              <div class="mt-3 flex-1 flex flex-col">
+                <label class="block text-xs font-semibold text-slate-600 mb-1">Study Notes & Key Formulas</label>
+                <textarea id="note-content" rows="12" placeholder="Write your study notes here, or click 'AI Generate Revision Notes' to get a structured summary and key formulas for the selected topic..."
+                  class="w-full flex-1 p-3.5 rounded-xl border border-slate-200 text-sm leading-relaxed outline-none focus:border-indigo-500 resize-y"></textarea>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- ==================== VIEW 4: AI QUIZ & TIMED TESTS ==================== -->
+        <section id="view-quiz" class="view-section hidden space-y-6 fade-in">
+          <!-- Mode A: Quiz Setup -->
+          <div id="quiz-setup-panel" class="max-w-3xl mx-auto bg-white rounded-2xl border border-slate-200 p-6 sm:p-8 shadow-2xs">
+            <div class="flex items-center gap-3 mb-6">
+              <div class="w-11 h-11 rounded-2xl bg-indigo-50 text-indigo-600 flex items-center justify-center">
+                <i class="fa-solid fa-wand-magic-sparkles text-xl"></i>
+              </div>
+              <div>
+                <h2 class="text-xl font-bold text-slate-900">AI Question Generator & Timed Test</h2>
+                <p class="text-sm text-slate-500">Generate fresh exam-style MCQs tailored to your class and topic.</p>
+              </div>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+              <div>
+                <label class="block text-xs font-semibold text-slate-600 uppercase mb-1.5">Class</label>
+                <select id="quiz-class" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm bg-white outline-none focus:border-indigo-500">
+                  <option value="6">Class 6</option>
+                  <option value="7">Class 7</option>
+                  <option value="8">Class 8</option>
+                  <option value="9">Class 9</option>
+                  <option value="10">Class 10</option>
+                  <option value="11">Class 11</option>
+                  <option value="12">Class 12</option>
+                </select>
+              </div>
+              <div>
+                <label class="block text-xs font-semibold text-slate-600 uppercase mb-1.5">Subject</label>
+                <select id="quiz-subject" onchange="populateQuizTopics()" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm bg-white outline-none focus:border-indigo-500"></select>
+              </div>
+              <div class="sm:col-span-2">
+                <label class="block text-xs font-semibold text-slate-600 uppercase mb-1.5">Chapter / Topic</label>
+                <select id="quiz-topic" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm bg-white outline-none focus:border-indigo-500"></select>
+              </div>
+              <div>
+                <label class="block text-xs font-semibold text-slate-600 uppercase mb-1.5">Difficulty</label>
+                <select id="quiz-difficulty" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm bg-white outline-none focus:border-indigo-500">
+                  <option value="Easy">Easy (Concept Check)</option>
+                  <option value="Medium" selected>Medium (Board Level)</option>
+                  <option value="Hard">Hard (Challenge / HOTS)</option>
+                </select>
+              </div>
+              <div>
+                <label class="block text-xs font-semibold text-slate-600 uppercase mb-1.5">Questions & Timer</label>
+                <select id="quiz-count" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm bg-white outline-none focus:border-indigo-500">
+                  <option value="5" selected>5 Questions (5 Minutes)</option>
+                  <option value="10">10 Questions (10 Minutes)</option>
+                </select>
+              </div>
+            </div>
+
+            <div class="mt-6 flex flex-col sm:flex-row gap-3">
+              <button id="generate-ai-quiz-btn" onclick="startAIQuiz()" class="flex-1 py-3 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-semibold text-sm shadow-sm transition flex items-center justify-center gap-2">
+                <i class="fa-solid fa-sparkles"></i>
+                <span>Generate AI Quiz (Gemini)</span>
+              </button>
+              <button onclick="startBuiltInPracticeQuiz()" class="py-3 px-5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-semibold text-sm transition">
+                <i class="fa-solid fa-bolt mr-1.5 text-amber-500"></i> Built-in Practice Test
+              </button>
+            </div>
+          </div>
+
+          <!-- Mode B: Active Timed Test -->
+          <div id="quiz-active-panel" class="hidden space-y-5">
+            <!-- Top Test Bar -->
+            <div class="bg-white rounded-2xl border border-slate-200 p-4 flex flex-wrap items-center justify-between gap-4 shadow-2xs">
+              <div>
+                <span id="active-quiz-badge" class="text-xs font-semibold text-indigo-600 bg-indigo-50 px-2.5 py-1 rounded-lg">Subject • Topic</span>
+                <p id="active-quiz-progress-text" class="text-xs text-slate-500 mt-1">Question 1 of 5</p>
+              </div>
+              <div class="flex items-center gap-3">
+                <div id="quiz-timer-box" class="flex items-center gap-2 px-4 py-2 rounded-xl bg-amber-50 text-amber-700 border border-amber-200 font-mono font-bold text-sm">
+                  <i class="fa-solid fa-clock"></i>
+                  <span id="quiz-timer">05:00</span>
+                </div>
+                <button onclick="confirmSubmitQuiz()" class="px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-semibold transition">
+                  Submit Test
+                </button>
+              </div>
+            </div>
+
+            <!-- Progress Bar -->
+            <div class="w-full h-2 bg-slate-200 rounded-full overflow-hidden">
+              <div id="quiz-progress-bar" class="h-full bg-indigo-600 transition-all duration-300" style="width: 20%"></div>
+            </div>
+
+            <div class="grid grid-cols-1 lg:grid-cols-4 gap-5">
+              <!-- Question Card -->
+              <div class="lg:col-span-3 bg-white rounded-2xl border border-slate-200 p-6 shadow-2xs flex flex-col justify-between min-h-[340px]">
+                <div>
+                  <div class="flex items-center justify-between mb-4">
+                    <span id="q-number-label" class="text-xs font-bold uppercase tracking-wider text-slate-400">Question 1</span>
+                    <button id="flag-btn" onclick="toggleFlagQuestion()" class="text-xs font-semibold px-3 py-1.5 rounded-lg border border-slate-200 text-slate-600 hover:bg-amber-50 hover:text-amber-700 transition">
+                      <i class="fa-regular fa-flag mr-1"></i> Flag for Review
+                    </button>
+                  </div>
+                  <h3 id="q-text" class="text-lg font-bold text-slate-900 leading-relaxed mb-6"></h3>
+                  <div id="q-options" class="space-y-3"></div>
+                </div>
+
+                <div class="flex items-center justify-between pt-6 mt-6 border-t border-slate-100">
+                  <button id="prev-q-btn" onclick="changeQuestion(-1)" class="px-4 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-sm font-semibold transition">
+                    <i class="fa-solid fa-arrow-left mr-1.5"></i> Previous
+                  </button>
+                  <button id="next-q-btn" onclick="changeQuestion(1)" class="px-4 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-semibold transition">
+                    Next <i class="fa-solid fa-arrow-right ml-1.5"></i>
+                  </button>
+                </div>
+              </div>
+
+              <!-- Question Navigator Palette -->
+              <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-2xs h-fit">
+                <h4 class="text-xs font-bold uppercase tracking-wider text-slate-500 mb-3">Question Palette</h4>
+                <div id="q-palette" class="grid grid-cols-5 gap-2"></div>
+                <div class="mt-5 pt-4 border-t border-slate-100 space-y-2 text-xs text-slate-600">
+                  <div class="flex items-center gap-2"><span class="w-3 h-3 rounded bg-emerald-500 inline-block"></span> Answered</div>
+                  <div class="flex items-center gap-2"><span class="w-3 h-3 rounded bg-amber-400 inline-block"></span> Flagged</div>
+                  <div class="flex items-center gap-2"><span class="w-3 h-3 rounded bg-slate-200 inline-block"></span> Unanswered</div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Mode C: Evaluation & Result Review -->
+          <div id="quiz-result-panel" class="hidden space-y-6">
+            <!-- Score Summary Card -->
+            <div class="bg-white rounded-2xl border border-slate-200 p-6 shadow-2xs flex flex-col md:flex-row items-center justify-between gap-6">
+              <div class="flex items-center gap-5">
+                <div id="result-circle" class="w-20 h-20 rounded-2xl bg-emerald-50 border-2 border-emerald-500 text-emerald-700 flex flex-col items-center justify-center shrink-0">
+                  <span id="result-percent" class="text-2xl font-extrabold">80%</span>
+                </div>
+                <div>
+                  <span id="result-meta" class="text-xs font-semibold text-indigo-600 bg-indigo-50 px-2.5 py-1 rounded-lg">Subject • Topic</span>
+                  <h2 id="result-headline" class="text-2xl font-bold text-slate-900 mt-1.5">Great Job!</h2>
+                  <p id="result-stats" class="text-sm text-slate-500 mt-0.5">Score: 4/5 • Time Taken: 2m 15s</p>
+                </div>
+              </div>
+              <div class="flex flex-wrap gap-2.5">
+                <button onclick="resetQuizToSetup()" class="px-4 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-semibold transition">
+                  <i class="fa-solid fa-rotate-right mr-1.5"></i> Take Another Quiz
+                </button>
+                <button onclick="navigate('analytics')" class="px-4 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-sm font-semibold transition">
+                  View Analytics
+                </button>
+              </div>
+            </div>
+
+            <!-- Question-by-Question Review -->
+            <div class="space-y-4">
+              <h3 class="font-bold text-slate-900 text-lg">Detailed Answer Review</h3>
+              <div id="result-review-list" class="space-y-4"></div>
+            </div>
+          </div>
+        </section>
+
+        <!-- ==================== VIEW 5: PERFORMANCE ANALYTICS ==================== -->
+        <section id="view-analytics" class="view-section hidden space-y-6 fade-in">
+          <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+            <!-- Subject-wise Accuracy Bar Chart -->
+            <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-2xs">
+              <h3 class="font-bold text-slate-900 mb-1">Subject-Wise Accuracy (%)</h3>
+              <p class="text-xs text-slate-500 mb-4">Average percentage score across your subjects</p>
+              <div class="h-64 relative">
+                <canvas id="subject-chart"></canvas>
+              </div>
+            </div>
+
+            <!-- Score Trend Over Time Line Chart -->
+            <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-2xs">
+              <h3 class="font-bold text-slate-900 mb-1">Score Trend Over Time</h3>
+              <p class="text-xs text-slate-500 mb-4">Your recent quiz scores in chronological order</p>
+              <div class="h-64 relative">
+                <canvas id="trend-chart"></canvas>
+              </div>
+            </div>
+          </div>
+
+          <!-- Topic-Wise Mastery Breakdown -->
+          <div class="bg-white rounded-2xl border border-slate-200 p-6 shadow-2xs">
+            <h3 class="font-bold text-slate-900 mb-1">Topic-Wise Mastery Breakdown</h3>
+            <p class="text-xs text-slate-500 mb-5">Green (≥80% Mastered) • Amber (60–79% Developing) • Red (&lt;60% Needs Focus)</p>
+            <div id="topic-mastery-list" class="grid grid-cols-1 md:grid-cols-2 gap-4"></div>
+          </div>
+        </section>
+
+        <!-- ==================== VIEW 6: WEAK TOPICS & STUDY RECOMMENDATIONS ==================== -->
+        <section id="view-weak-topics" class="view-section hidden space-y-6 fade-in">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <div>
+              <h2 class="text-xl font-bold text-slate-900">Weak Topics & Study Recommendations</h2>
+              <p class="text-sm text-slate-500">Topics with accuracy below 60% are automatically prioritized here.</p>
+            </div>
+            <button id="ai-study-plan-btn" onclick="generateAIStudyPlan()" class="px-4 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-semibold transition shadow-xs self-start flex items-center gap-2">
+              <i class="fa-solid fa-wand-magic-sparkles"></i>
+              <span>Generate AI Study Plan</span>
+            </button>
+          </div>
+
+          <!-- Prioritized Weak Topics List -->
+          <div id="weak-topics-full-list" class="grid grid-cols-1 md:grid-cols-2 gap-4"></div>
+
+          <!-- AI Study Plan Container -->
+          <div id="ai-study-plan-box" class="hidden bg-white rounded-2xl border border-indigo-200 p-6 shadow-2xs">
+            <div class="flex items-center gap-2.5 mb-3">
+              <span class="w-8 h-8 rounded-lg bg-indigo-50 text-indigo-600 flex items-center justify-center"><i class="fa-solid fa-calendar-check"></i></span>
+              <h3 class="font-bold text-slate-900">Your Personalized AI Study Plan</h3>
+            </div>
+            <div id="ai-study-plan-content" class="text-sm text-slate-700 leading-relaxed whitespace-pre-wrap"></div>
+          </div>
+        </section>
+
+        <!-- ==================== VIEW 7: AI STUDY ASSISTANT ==================== -->
+        <section id="view-assistant" class="view-section hidden fade-in">
+          <div class="bg-white rounded-2xl border border-slate-200 shadow-2xl/5 flex flex-col h-[calc(100vh-9.5rem)] overflow-hidden">
+            <!-- Chat Header -->
+            <div class="p-4 border-b border-slate-100 flex items-center justify-between bg-slate-50/70">
+              <div class="flex items-center gap-3">
+                <div class="w-10 h-10 rounded-xl bg-indigo-600 text-white flex items-center justify-center">
+                  <i class="fa-solid fa-robot text-lg"></i>
+                </div>
+                <div>
+                  <h2 class="font-bold text-slate-900 text-sm">SmartStudy AI Tutor</h2>
+                  <p id="ai-tutor-subtitle" class="text-xs text-slate-500">Tailored for Class 10 • Ask concepts, formulas, or exam doubts</p>
+                </div>
+              </div>
+              <button onclick="clearChat()" class="text-xs font-medium text-slate-500 hover:text-slate-800 px-3 py-1.5 rounded-lg hover:bg-slate-200/60 transition">
+                Clear Chat
+              </button>
+            </div>
+
+            <!-- Quick Prompt Chips -->
+            <div class="px-4 py-2.5 border-b border-slate-100 flex items-center gap-2 overflow-x-auto bg-white">
+              <button onclick="sendQuickPrompt('Explain the most important formulas in my current class Maths syllabus.')" class="shrink-0 text-xs px-3 py-1.5 rounded-full bg-indigo-50 text-indigo-700 hover:bg-indigo-100 font-medium transition">Key Maths Formulas</button>
+              <button onclick="sendQuickPrompt('Give me 5 exam time-management tips for school board exams.')" class="shrink-0 text-xs px-3 py-1.5 rounded-full bg-emerald-50 text-emerald-700 hover:bg-emerald-100 font-medium transition">Exam Time Management</button>
+              <button onclick="sendQuickPrompt('Explain Photosynthesis vs Cellular Respiration simply.')" class="shrink-0 text-xs px-3 py-1.5 rounded-full bg-slate-100 text-slate-700 hover:bg-slate-200 font-medium transition">Photosynthesis vs Respiration</button>
+            </div>
+
+            <!-- Messages Area -->
+            <div id="chat-messages" class="flex-1 overflow-y-auto p-4 sm:p-6 space-y-4 bg-slate-50/40"></div>
+
+            <!-- Input Area -->
+            <form id="chat-form" class="p-3 sm:p-4 border-t border-slate-200 bg-white flex items-center gap-2">
+              <input type="text" id="chat-input" required placeholder="Ask any concept, formula, or question..."
+                class="flex-1 px-4 py-2.5 rounded-xl border border-slate-200 text-sm outline-none focus:border-indigo-500 focus:ring-2 focus:ring-indigo-100" />
+              <button type="submit" id="chat-send-btn" class="px-5 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-semibold transition flex items-center gap-2">
+                <span>Send</span>
+                <i class="fa-solid fa-paper-plane text-xs"></i>
+              </button>
+            </form>
+          </div>
+        </section>
+
+      </main>
+    </div>
+  </div>
+
+  <!-- ==================== APPLICATION LOGIC (FIREBASE + GEMINI + UI) ==================== -->
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
+    import {
+      getAuth,
+      signInAnonymously,
+      signInWithCustomToken,
+      signInWithEmailAndPassword,
+      createUserWithEmailAndPassword,
+      signOut,
+      onAuthStateChanged
+    } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
+    import {
+      getFirestore,
+      doc,
+      getDoc,
+      setDoc,
+      collection,
+      onSnapshot,
+      addDoc,
+      updateDoc,
+      deleteDoc
+    } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+
+    // =========================================================================
+    // 1. FIREBASE INITIALIZATION & ENVIRONMENT CONFIG
+    // =========================================================================
+    const appId = typeof __app_id !== 'undefined' ? __app_id : 'smartstudy-default-app';
+    let firebaseEnabled = false;
+    let app = null;
+    let auth = null;
+    let db = null;
+
+    try {
+      if (typeof __firebase_config !== 'undefined' && __firebase_config) {
+        const firebaseConfig = JSON.parse(__firebase_config);
+        app = initializeApp(firebaseConfig);
+        auth = getAuth(app);
+        db = getFirestore(app);
+        firebaseEnabled = true;
+      }
+    } catch (err) {
+      console.warn("Firebase config not available; running in local session mode.", err);
+      firebaseEnabled = false;
+    }
+
+    // =========================================================================
+    // 2. STARTER CURRICULUM BY CLASS (6–12)
+    // =========================================================================
+    function getStarterCurriculum(classNum) {
+      const c = parseInt(classNum, 10);
+      if (c >= 11) {
+        return [
+          {
+            id: 'sub-math',
+            name: 'Mathematics',
+            chapters: [
+              { id: 'ch-1', name: 'Calculus', topics: ['Limits & Derivatives', 'Continuity & Differentiability', 'Definite Integrals'] },
+              { id: 'ch-2', name: 'Algebra', topics: ['Matrices & Determinants', 'Complex Numbers', 'Permutations & Combinations'] }
+            ]
+          },
+          {
+            id: 'sub-phys',
+            name: 'Physics',
+            chapters: [
+              { id: 'ch-3', name: 'Mechanics', topics: ['Laws of Motion', 'Work, Energy & Power', 'Rotational Motion'] },
+              { id: 'ch-4', name: 'Electromagnetism', topics: ['Electrostatics', 'Current Electricity', 'Electromagnetic Induction'] }
+            ]
+          },
+          {
+            id: 'sub-chem',
+            name: 'Chemistry',
+            chapters: [
+              { id: 'ch-5', name: 'Physical Chemistry', topics: ['Thermodynamics', 'Chemical Equilibrium', 'Electrochemistry'] },
+              { id: 'ch-6', name: 'Organic Chemistry', topics: ['Hydrocarbons', 'Aldehydes & Ketones', 'Biomolecules'] }
+            ]
+          },
+          {
+            id: 'sub-eng',
+            name: 'English',
+            chapters: [
+              { id: 'ch-7', name: 'Reading & Writing', topics: ['Reading Comprehension', 'Formal Letter & Report Writing'] }
+            ]
+          }
+        ];
+      } else {
+        return [
+          {
+            id: 'sub-math',
+            name: 'Mathematics',
+            chapters: [
+              { id: 'ch-1', name: 'Algebra', topics: ['Linear Equations', 'Quadratic Equations', 'Polynomials'] },
+              { id: 'ch-2', name: 'Geometry & Trigonometry', topics: ['Triangles & Similarity', 'Introduction to Trigonometry', 'Circles'] }
+            ]
+          },
+          {
+            id: 'sub-sci',
+            name: 'Science',
+            chapters: [
+              { id: 'ch-3', name: 'Physics & Chemistry', topics: ['Light: Reflection & Refraction', 'Electricity & Circuits', 'Acids, Bases & Salts'] },
+              { id: 'ch-4', name: 'Biology', topics: ['Life Processes', 'Control & Coordination', 'Heredity & Evolution'] }
+            ]
+          },
+          {
+            id: 'sub-eng',
+            name: 'English',
+            chapters: [
+              { id: 'ch-5', name: 'Grammar & Composition', topics: ['Tenses & Active-Passive Voice', 'Direct & Indirect Speech', 'Essay Writing'] }
+            ]
+          },
+          {
+            id: 'sub-sst',
+            name: 'Social Studies',
+            chapters: [
+              { id: 'ch-6', name: 'History & Civics', topics: ['Nationalism & Independence', 'Democratic Politics', 'Resources & Development'] }
+            ]
+          }
+        ];
+      }
+    }
+
+    // Built-in fallback practice questions so students can test instantly anytime
+    const BUILTIN_QUESTIONS = [
+      {
+        question: "What is the discriminant (D) of the quadratic equation ax² + bx + c = 0?",
+        options: ["b² - 4ac", "b² + 4ac", "4ac - b²", "2a - b"],
+        correctIndex: 0,
+        explanation: "The discriminant is given by D = b² - 4ac, which determines the nature of the roots."
+      },
+      {
+        question: "Which law states that the current through a conductor is directly proportional to the voltage across it (at constant temperature)?",
+        options: ["Newton's Second Law", "Ohm's Law", "Faraday's Law", "Boyle's Law"],
+        correctIndex: 1,
+        explanation: "Ohm's Law states V = IR, meaning current I is directly proportional to voltage V."
+      },
+      {
+        question: "Which organelle is known as the powerhouse of the cell because it generates most of the cell's ATP?",
+        options: ["Ribosome", "Golgi Apparatus", "Mitochondria", "Lysosome"],
+        correctIndex: 2,
+        explanation: "Mitochondria perform cellular respiration to produce ATP, the energy currency of the cell."
+      },
+      {
+        question: "What is the pH value of a neutral aqueous solution at 25°C?",
+        options: ["0", "5", "7", "14"],
+        correctIndex: 2,
+        explanation: "A pH of 7 is neutral; values below 7 are acidic and values above 7 are basic/alkaline."
+      },
+      {
+        question: "In a right-angled triangle, sin(θ) is equal to:",
+        options: ["Adjacent / Hypotenuse", "Opposite / Hypotenuse", "Opposite / Adjacent", "Hypotenuse / Opposite"],
+        correctIndex: 1,
+        explanation: "By definition (SOH-CAH-TOA), sin(θ) = Opposite side / Hypotenuse."
+      }
+    ];
+
+    // =========================================================================
+    // 3. APPLICATION STATE
+    // =========================================================================
+    const state = {
+      user: null, // { uid, name, studentClass, streak }
+      curriculum: [],
+      notes: [],
+      quizHistory: [],
+      activeNoteId: null,
+      activeQuiz: null, // { subject, topic, difficulty, questions, answers, flagged, currentIdx, timeLeft, totalTime, timerInterval }
+      chatHistory: [],
+      unsubscribers: []
+    };
+
+    let subjectChartInstance = null;
+    let trendChartInstance = null;
+
+    // =========================================================================
+    // 4. GEMINI API HELPER (WITH EXPONENTIAL BACKOFF)
+    // =========================================================================
+    async function callGeminiAPI(payload, retries = 3) {
+      const apiKey = ""; // Provided automatically at runtime
+      const apiUrl = `https://generativelanguage.googleapis.com/v1beta/models/gemini-3-flash-preview:generateContent?key=${apiKey}`;
+
+      let delay = 1000;
+      for (let attempt = 0; attempt <= retries; attempt++) {
+        try {
+          const response = await fetch(apiUrl, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(payload)
+          });
+          if (!response.ok) {
+            throw new Error(`HTTP ${response.status}`);
+          }
+          const data = await response.json();
+          const text = data?.candidates?.[0]?.content?.parts?.[0]?.text;
+          if (!text) throw new Error("Empty response from Gemini API");
+          return text;
+        } catch (err) {
+          if (attempt === retries) throw err;
+          await new Promise(res => setTimeout(res, delay));
+          delay *= 2;
+        }
+      }
+    }
+
+    // =========================================================================
+    // 5. UI UTILITIES (TOASTS & CUSTOM MODALS)
+    // =========================================================================
+    function showToast(message, type = 'info') {
+      const container = document.getElementById('toast-container');
+      const colors = {
+        success: 'bg-emerald-600 text-white',
+        error: 'bg-rose-600 text-white',
+        info: 'bg-slate-900 text-white',
+        warning: 'bg-amber-500 text-white'
+      };
+      const icons = {
+        success: 'fa-circle-check',
+        error: 'fa-circle-exclamation',
+        info: 'fa-circle-info',
+        warning: 'fa-triangle-exclamation'
+      };
+      const toast = document.createElement('div');
+      toast.className = `pointer-events-auto flex items-center gap-2.5 px-4 py-3 rounded-xl shadow-lg text-sm font-medium fade-in ${colors[type] || colors.info}`;
+      toast.innerHTML = `<i class="fa-solid ${icons[type] || icons.info}"></i><span class="flex-1">${escapeHtml(message)}</span>`;
+      container.appendChild(toast);
+      setTimeout(() => {
+        toast.style.opacity = '0';
+        toast.style.transition = 'opacity 0.3s';
+        setTimeout(() => toast.remove(), 300);
+      }, 3200);
+    }
+
+    function openModal({ title, message, confirmText = 'Confirm', cancelText = 'Cancel', onConfirm, showCancel = true }) {
+      const modal = document.getElementById('custom-modal');
+      document.getElementById('modal-title').textContent = title;
+      document.getElementById('modal-message').textContent = message;
+      const confirmBtn = document.getElementById('modal-confirm-btn');
+      const cancelBtn = document.getElementById('modal-cancel-btn');
+      confirmBtn.textContent = confirmText;
+      cancelBtn.textContent = cancelText;
+      cancelBtn.classList.toggle('hidden', !showCancel);
+
+      const close = () => { modal.classList.add('hidden'); modal.classList.remove('flex'); };
+      cancelBtn.onclick = close;
+      confirmBtn.onclick = () => {
+        close();
+        if (onConfirm) onConfirm();
+      };
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+    }
+
+    function escapeHtml(str) {
+      if (str === null || str === undefined) return '';
+      return String(str)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#039;');
+    }
+
+    // =========================================================================
+    // 6. AUTHENTICATION & FIRESTORE SYNC
+    // =========================================================================
+    window.setAuthTab = function(tab) {
+      const quickForm = document.getElementById('quick-auth-form');
+      const emailForm = document.getElementById('email-auth-form');
+      const tabQuick = document.getElementById('tab-quick');
+      const tabEmail = document.getElementById('tab-email');
+
+      if (tab === 'quick') {
+        quickForm.classList.remove('hidden');
+        emailForm.classList.add('hidden');
+        tabQuick.className = 'py-2 text-sm font-semibold rounded-lg bg-white text-indigo-600 shadow-xs transition';
+        tabEmail.className = 'py-2 text-sm font-semibold rounded-lg text-slate-600 hover:text-slate-900 transition';
+      } else {
+        quickForm.classList.add('hidden');
+        emailForm.classList.remove('hidden');
+        tabEmail.className = 'py-2 text-sm font-semibold rounded-lg bg-white text-indigo-600 shadow-xs transition';
+        tabQuick.className = 'py-2 text-sm font-semibold rounded-lg text-slate-600 hover:text-slate-900 transition';
+      }
+    };
+
+    // Quick / Demo Login
+    document.getElementById('quick-auth-form').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const name = document.getElementById('quick-name').value.trim() || 'Student';
+      const studentClass = document.getElementById('quick-class').value;
+      const btn = document.getElementById('quick-submit-btn');
+      btn.disabled = true;
+      btn.innerHTML = `<i class="fa-solid fa-spinner fa-spin"></i> Signing in...`;
+
+      try {
+        let uid = 'local-student-' + Date.now();
+        if (firebaseEnabled && auth) {
+          if (typeof __initial_auth_token !== 'undefined' && __initial_auth_token) {
+            const cred = await signInWithCustomToken(auth, __initial_auth_token);
+            uid = cred.user.uid;
+          } else {
+            const cred = await signInAnonymously(auth);
+            uid = cred.user.uid;
+          }
+        }
+        await initializeStudentSession(uid, name, studentClass);
+      } catch (err) {
+        console.error(err);
+        showToast("Signed in with local session mode.", "warning");
+        firebaseEnabled = false;
+        await initializeStudentSession('local-student', name, studentClass);
+      } finally {
+        btn.disabled = false;
+        btn.innerHTML = `<span>Enter SmartStudy Dashboard</span><i class="fa-solid fa-arrow-right"></i>`;
+      }
+    });
+
+    // Email & Password Auth
+    window.handleEmailAuth = async function(mode) {
+      const email = document.getElementById('auth-email').value.trim();
+      const password = document.getElementById('auth-password').value;
+      const name = document.getElementById('email-name').value.trim() || email.split('@')[0];
+      const studentClass = document.getElementById('email-class').value;
+
+      if (!email || password.length < 6) {
+        showToast("Please enter a valid email and 6+ character password.", "error");
+        return;
+      }
+
+      if (!firebaseEnabled || !auth) {
+        showToast("Cloud Auth unavailable; continuing in local session.", "warning");
+        await initializeStudentSession('local-' + email, name, studentClass);
+        return;
+      }
+
+      try {
+        let cred;
+        if (mode === 'signup') {
+          cred = await createUserWithEmailAndPassword(auth, email, password);
+        } else {
+          cred = await signInWithEmailAndPassword(auth, email, password);
+        }
+        await initializeStudentSession(cred.user.uid, name, studentClass);
+      } catch (err) {
+        showToast(err.message || "Authentication failed.", "error");
+      }
+    };
+
+    async function initializeStudentSession(uid, name, studentClass) {
+      state.user = { uid, name, studentClass: String(studentClass), streak: 1 };
+
+      if (firebaseEnabled && db) {
+        try {
+          const profileRef = doc(db, 'artifacts', appId, 'users', uid, 'profile', 'main');
+          const snap = await getDoc(profileRef);
+          if (snap.exists()) {
+            const data = snap.data();
+            state.user = { ...state.user, ...data, uid };
+          } else {
+            await setDoc(profileRef, {
+              name: state.user.name,
+              studentClass: state.user.studentClass,
+              streak: 1,
+              updatedAt: Date.now()
+            });
+          }
+
+          // Load or seed curriculum
+          const currRef = doc(db, 'artifacts', appId, 'users', uid, 'curriculum', 'main');
+          const currSnap = await getDoc(currRef);
+          if (currSnap.exists() && Array.isArray(currSnap.data().subjects)) {
+            state.curriculum = currSnap.data().subjects;
+          } else {
+            state.curriculum = getStarterCurriculum(state.user.studentClass);
+            await setDoc(currRef, { subjects: state.curriculum });
+          }
+
+          subscribeToUserCollections(uid);
+        } catch (err) {
+          console.error("Firestore init error:", err);
+          state.curriculum = getStarterCurriculum(state.user.studentClass);
+        }
+      } else {
+        document.getElementById('cloud-badge').innerHTML = `<i class="fa-solid fa-laptop"></i> Local`;
+        state.curriculum = getStarterCurriculum(state.user.studentClass);
+        seedStarterDemoData();
+      }
+
+      enterAppUI();
+    }
+
+    function subscribeToUserCollections(uid) {
+      // Clear any previous listeners
+      state.unsubscribers.forEach(u => u());
+      state.unsubscribers = [];
+
+      if (!firebaseEnabled || !db || !uid) return;
+
+      // Notes listener
+      const notesCol = collection(db, 'artifacts', appId, 'users', uid, 'notes');
+      const unsubNotes = onSnapshot(notesCol, (snapshot) => {
+        state.notes = snapshot.docs.map(d => ({ id: d.id, ...d.data() }))
+          .sort((a, b) => (b.updatedAt || 0) - (a.updatedAt || 0));
+        renderNotesList();
+      }, (err) => console.error("Notes snapshot error:", err));
+
+      // Quiz History listener
+      const quizCol = collection(db, 'artifacts', appId, 'users', uid, 'quizzes');
+      const unsubQuizzes = onSnapshot(quizCol, (snapshot) => {
+        state.quizHistory = snapshot.docs.map(d => ({ id: d.id, ...d.data() }))
+          .sort((a, b) => (b.timestamp || 0) - (a.timestamp || 0));
+        refreshAllMetricsAndViews();
+      }, (err) => console.error("Quiz snapshot error:", err));
+
+      state.unsubscribers.push(unsubNotes, unsubQuizzes);
+    }
+
+    function seedStarterDemoData() {
+      // Only used if running purely locally with zero data
+      if (state.notes.length === 0) {
+        state.notes = [{
+          id: 'note-1',
+          subject: state.curriculum[0]?.name || 'Mathematics',
+          topic: state.curriculum[0]?.chapters[0]?.topics[0] || 'Core Concepts',
+          title: 'Quick Revision Summary',
+          content: '• Review definitions and standard formulas before solving numerical problems.\n• Practice at least 5 timed MCQs daily to build exam speed.',
+          updatedAt: Date.now()
+        }];
+      }
+    }
+
+    async function persistCurriculum() {
+      if (firebaseEnabled && db && state.user) {
+        try {
+          const currRef = doc(db, 'artifacts', appId, 'users', state.user.uid, 'curriculum', 'main');
+          await setDoc(currRef, { subjects: state.curriculum });
+        } catch (err) {
+          console.error("Failed to save curriculum:", err);
+        }
+      }
+    }
+
+    function enterAppUI() {
+      document.getElementById('auth-screen').classList.add('hidden');
+      document.getElementById('app-shell').classList.remove('hidden');
+
+      updateProfileUI();
+      populateAllDropdowns();
+      initChatWelcome();
+      navigate('dashboard');
+      refreshAllMetricsAndViews();
+      showToast(`Welcome, ${state.user.name}!`, 'success');
+    }
+
+    function updateProfileUI() {
+      const { name, studentClass } = state.user;
+      const initials = name.split(' ').map(p => p[0]).join('').toUpperCase().slice(0, 2) || 'ST';
+      document.getElementById('sidebar-avatar').textContent = initials;
+      document.getElementById('sidebar-name').textContent = name;
+      document.getElementById('sidebar-class').textContent = `Class ${studentClass}`;
+      document.getElementById('dash-greeting').textContent = `Welcome back, ${name}!`;
+      document.getElementById('curr-class-label').textContent = `Class ${studentClass}`;
+      document.getElementById('quiz-class').value = studentClass;
+      document.getElementById('ai-tutor-subtitle').textContent = `Tailored for Class ${studentClass} • Ask concepts, formulas, or exam doubts`;
+    }
+
+    window.handleLogout = function() {
+      openModal({
+        title: 'Sign Out',
+        message: 'Are you sure you want to sign out of SmartStudy?',
+        confirmText: 'Sign Out',
+        onConfirm: async () => {
+          state.unsubscribers.forEach(u => u());
+          state.unsubscribers = [];
+          if (firebaseEnabled && auth) {
+            try { await signOut(auth); } catch (e) {}
+          }
+          state.user = null;
+          document.getElementById('app-shell').classList.add('hidden');
+          document.getElementById('auth-screen').classList.remove('hidden');
+          showToast('Signed out successfully.', 'info');
+        }
+      });
+    };
+
+    window.openClassSwitcher = function() {
+      const nextClass = state.user.studentClass === '12' ? '6' : String(parseInt(state.user.studentClass, 10) + 1);
+      openModal({
+        title: 'Switch Class Level',
+        message: `Switch from Class ${state.user.studentClass} to Class ${nextClass}? This will update your class level and load starter subjects for Class ${nextClass}.`,
+        confirmText: `Switch to Class ${nextClass}`,
+        onConfirm: async () => {
+          state.user.studentClass = nextClass;
+          state.curriculum = getStarterCurriculum(nextClass);
+          if (firebaseEnabled && db) {
+            const profileRef = doc(db, 'artifacts', appId, 'users', state.user.uid, 'profile', 'main');
+            await setDoc(profileRef, { studentClass: nextClass }, { merge: true });
+            await persistCurriculum();
+          }
+          updateProfileUI();
+          populateAllDropdowns();
+          renderCurriculum();
+          showToast(`Switched to Class ${nextClass}!`, 'success');
+        }
+      });
+    };
+
+    // =========================================================================
+    // 7. NAVIGATION
+    // =========================================================================
+    const PAGE_TITLES = {
+      dashboard: 'Dashboard',
+      curriculum: 'Subjects & Topics',
+      notes: 'Study Material & Notes',
+      quiz: 'AI Quiz & Timed Tests',
+      analytics: 'Performance Analytics',
+      'weak-topics': 'Weak Topics & Recommendations',
+      assistant: 'AI Study Assistant'
+    };
+
+    window.navigate = function(viewName) {
+      document.querySelectorAll('.view-section').forEach(el => el.classList.add('hidden'));
+      const target = document.getElementById(`view-${viewName}`);
+      if (target) target.classList.remove('hidden');
+
+      document.getElementById('page-title').textContent = PAGE_TITLES[viewName] || 'SmartStudy';
+
+      document.querySelectorAll('.nav-btn').forEach(btn => {
+        const active = btn.dataset.nav === viewName;
+        btn.className = active
+          ? 'nav-btn w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-semibold bg-indigo-50 text-indigo-700 transition'
+          : 'nav-btn w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-medium text-slate-600 hover:bg-slate-100 hover:text-slate-900 transition';
+      });
+
+      toggleMobileSidebar(false);
+
+      if (viewName === 'curriculum') renderCurriculum();
+      if (viewName === 'notes') renderNotesList();
+      if (viewName === 'analytics') renderAnalyticsCharts();
+      if (viewName === 'weak-topics') renderWeakTopicsView();
+    };
+
+    window.toggleMobileSidebar = function(show) {
+      const sidebar = document.getElementById('sidebar');
+      const backdrop = document.getElementById('sidebar-backdrop');
+      if (show) {
+        sidebar.classList.remove('-translate-x-full');
+        backdrop.classList.remove('hidden');
+      } else {
+        sidebar.classList.add('-translate-x-full');
+        backdrop.classList.add('hidden');
+      }
+    };
+
+    // =========================================================================
+    // 8. CURRICULUM MANAGEMENT (SUBJECTS, CHAPTERS, TOPICS)
+    // =========================================================================
+    function getAllTopicsForSubject(subjectName) {
+      const sub = state.curriculum.find(s => s.name === subjectName);
+      if (!sub) return [];
+      const list = [];
+      sub.chapters.forEach(ch => {
+        ch.topics.forEach(t => list.push(`${ch.name}: ${t}`));
+      });
+      return list;
+    }
+
+    function populateAllDropdowns() {
+      const subjects = state.curriculum.map(s => s.name);
+      const subOptions = subjects.map(s => `<option value="${escapeHtml(s)}">${escapeHtml(s)}</option>`).join('');
+
+      document.getElementById('dash-quick-subject').innerHTML = subOptions;
+      document.getElementById('quiz-subject').innerHTML = subOptions;
+      document.getElementById('note-subject').innerHTML = subOptions;
+      document.getElementById('notes-filter-subject').innerHTML = `<option value="ALL">All Subjects</option>` + subOptions;
+
+      populateDashQuickTopics();
+      populateQuizTopics();
+      populateNoteTopics();
+    }
+
+    window.populateDashQuickTopics = function() {
+      const sub = document.getElementById('dash-quick-subject').value;
+      const topics = getAllTopicsForSubject(sub);
+      document.getElementById('dash-quick-topic').innerHTML = topics.length
+        ? topics.map(t => `<option value="${escapeHtml(t)}">${escapeHtml(t)}</option>`).join('')
+        : `<option value="General Revision">General Revision</option>`;
+    };
+
+    window.populateQuizTopics = function() {
+      const sub = document.getElementById('quiz-subject').value;
+      const topics = getAllTopicsForSubject(sub);
+      document.getElementById('quiz-topic').innerHTML = topics.length
+        ? topics.map(t => `<option value="${escapeHtml(t)}">${escapeHtml(t)}</option>`).join('')
+        : `<option value="General Revision">General Revision</option>`;
+    };
+
+    window.populateNoteTopics = function() {
+      const sub = document.getElementById('note-subject').value;
+      const topics = getAllTopicsForSubject(sub);
+      document.getElementById('note-topic').innerHTML = topics.length
+        ? topics.map(t => `<option value="${escapeHtml(t)}">${escapeHtml(t)}</option>`).join('')
+        : `<option value="General">General</option>`;
+    };
+
+    window.toggleAddSubjectForm = function() {
+      document.getElementById('add-subject-form').classList.toggle('hidden');
+      document.getElementById('new-subject-name').focus();
+    };
+
+    window.addSubject = async function() {
+      const input = document.getElementById('new-subject-name');
+      const name = input.value.trim();
+      if (!name) return showToast("Please enter a subject name.", "error");
+      state.curriculum.push({
+        id: 'sub-' + Date.now(),
+        name,
+        chapters: [{ id: 'ch-' + Date.now(), name: 'Unit 1', topics: ['Introduction'] }]
+      });
+      input.value = '';
+      toggleAddSubjectForm();
+      await persistCurriculum();
+      populateAllDropdowns();
+      renderCurriculum();
+      showToast(`Added subject "${name}".`, 'success');
+    };
+
+    window.deleteSubject = function(subId) {
+      openModal({
+        title: 'Delete Subject',
+        message: 'Remove this subject and all its chapters/topics from your syllabus?',
+        confirmText: 'Delete',
+        onConfirm: async () => {
+          state.curriculum = state.curriculum.filter(s => s.id !== subId);
+          await persistCurriculum();
+          populateAllDropdowns();
+          renderCurriculum();
+          showToast('Subject removed.', 'info');
+        }
+      });
+    };
+
+    window.addChapterPrompt = async function(subId) {
+      const input = document.getElementById(`new-ch-input-${subId}`);
+      const chName = input?.value.trim();
+      if (!chName) return showToast("Enter a chapter name first.", "warning");
+      const sub = state.curriculum.find(s => s.id === subId);
+      if (sub) {
+        sub.chapters.push({ id: 'ch-' + Date.now(), name: chName, topics: [] });
+        await persistCurriculum();
+        populateAllDropdowns();
+        renderCurriculum();
+        showToast(`Added chapter "${chName}".`, 'success');
+      }
+    };
+
+    window.addTopicPrompt = async function(subId, chId) {
+      const input = document.getElementById(`new-topic-input-${chId}`);
+      const tName = input?.value.trim();
+      if (!tName) return showToast("Enter a topic name first.", "warning");
+      const sub = state.curriculum.find(s => s.id === subId);
+      const ch = sub?.chapters.find(c => c.id === chId);
+      if (ch) {
+        ch.topics.push(tName);
+        await persistCurriculum();
+        populateAllDropdowns();
+        renderCurriculum();
+        showToast(`Added topic "${tName}".`, 'success');
+      }
+    };
+
+    window.deleteTopic = async function(subId, chId, topicIdx) {
+      const sub = state.curriculum.find(s => s.id === subId);
+      const ch = sub?.chapters.find(c => c.id === chId);
+      if (ch) {
+        ch.topics.splice(topicIdx, 1);
+        await persistCurriculum();
+        populateAllDropdowns();
+        renderCurriculum();
+      }
+    };
+
+    window.quickActionTopic = function(action, subjectName, fullTopic) {
+      if (action === 'quiz') {
+        navigate('quiz');
+        resetQuizToSetup();
+        document.getElementById('quiz-subject').value = subjectName;
+        populateQuizTopics();
+        document.getElementById('quiz-topic').value = fullTopic;
+        showToast(`Ready to generate quiz on ${fullTopic}`, 'info');
+      } else if (action === 'notes') {
+        navigate('notes');
+        createNewNote();
+        document.getElementById('note-subject').value = subjectName;
+        populateNoteTopics();
+        document.getElementById('note-topic').value = fullTopic;
+        document.getElementById('note-title').value = `${fullTopic} – Notes`;
+      }
+    };
+
+    function renderCurriculum() {
+      const container = document.getElementById('curriculum-list');
+      if (state.curriculum.length === 0) {
+        container.innerHTML = `<div class="col-span-full bg-white rounded-2xl border border-slate-200 p-8 text-center text-slate-500">No subjects yet. Click "Add Subject" to build your syllabus.</div>`;
+        return;
+      }
+
+      container.innerHTML = state.curriculum.map(sub => `
+        <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-2xs flex flex-col">
+          <div class="flex items-center justify-between pb-3 border-b border-slate-100">
+            <div class="flex items-center gap-2.5">
+              <span class="w-9 h-9 rounded-xl bg-indigo-50 text-indigo-600 flex items-center justify-center font-bold text-sm">
+                ${escapeHtml(sub.name.slice(0, 2).toUpperCase())}
+              </span>
+              <div>
+                <h3 class="font-bold text-slate-900">${escapeHtml(sub.name)}</h3>
+                <p class="text-xs text-slate-500">${sub.chapters.length} Chapters</p>
+              </div>
+            </div>
+            <button onclick="deleteSubject('${sub.id}')" class="text-slate-400 hover:text-rose-600 p-1.5 rounded-lg transition" title="Delete Subject">
+              <i class="fa-solid fa-trash-can text-sm"></i>
+            </button>
+          </div>
+
+          <div class="mt-4 space-y-4 flex-1">
+            ${sub.chapters.map(ch => `
+              <div class="bg-slate-50 rounded-xl p-3.5 border border-slate-200/60">
+                <p class="text-xs font-bold uppercase tracking-wider text-slate-600 mb-2">${escapeHtml(ch.name)}</p>
+                <div class="space-y-1.5">
+                  ${ch.topics.map((t, idx) => {
+                    const fullTopic = `${ch.name}: ${t}`;
+                    return `
+                    <div class="flex items-center justify-between gap-2 bg-white px-3 py-2 rounded-lg border border-slate-200/70 text-sm">
+                      <span class="text-slate-700 font-medium truncate">${escapeHtml(t)}</span>
+                      <div class="flex items-center gap-1 shrink-0">
+                        <button onclick="quickActionTopic('notes', '${escapeHtml(sub.name)}', '${escapeHtml(fullTopic)}')" class="text-xs px-2 py-1 rounded-md bg-emerald-50 text-emerald-700 hover:bg-emerald-100 font-medium" title="Study Notes">Notes</button>
+                        <button onclick="quickActionTopic('quiz', '${escapeHtml(sub.name)}', '${escapeHtml(fullTopic)}')" class="text-xs px-2 py-1 rounded-md bg-indigo-50 text-indigo-700 hover:bg-indigo-100 font-medium" title="Practice Quiz">Quiz</button>
+                        <button onclick="deleteTopic('${sub.id}', '${ch.id}', ${idx})" class="text-slate-400 hover:text-rose-500 px-1.5 py-1" title="Remove Topic"><i class="fa-solid fa-xmark text-xs"></i></button>
+                      </div>
+                    </div>`;
+                  }).join('')}
+                </div>
+                <div class="mt-2.5 flex gap-1.5">
+                  <input id="new-topic-input-${ch.id}" type="text" placeholder="Add topic..." class="flex-1 px-2.5 py-1.5 rounded-lg border border-slate-200 text-xs bg-white outline-none focus:border-indigo-500" />
+                  <button onclick="addTopicPrompt('${sub.id}', '${ch.id}')" class="px-2.5 py-1.5 rounded-lg bg-slate-800 text-white text-xs font-semibold hover:bg-slate-900">Add</button>
+                </div>
+              </div>
+            `).join('')}
+          </div>
+
+          <div class="mt-4 pt-3 border-t border-slate-100 flex gap-2">
+            <input id="new-ch-input-${sub.id}" type="text" placeholder="New chapter name..." class="flex-1 px-3 py-1.5 rounded-xl border border-slate-200 text-xs outline-none focus:border-indigo-500" />
+            <button onclick="addChapterPrompt('${sub.id}')" class="px-3 py-1.5 rounded-xl bg-indigo-50 text-indigo-700 hover:bg-indigo-100 text-xs font-semibold transition">+ Chapter</button>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    // =========================================================================
+    // 9. STUDY MATERIAL & NOTES (WITH AI REVISION NOTES GENERATOR)
+    // =========================================================================
+    window.createNewNote = function() {
+      state.activeNoteId = null;
+      document.getElementById('note-editor-heading').textContent = 'New Study Note';
+      document.getElementById('note-title').value = '';
+      document.getElementById('note-content').value = '';
+      document.getElementById('delete-note-btn').classList.add('hidden');
+      renderNotesList();
+    };
+
+    window.selectNote = function(noteId) {
+      const note = state.notes.find(n => n.id === noteId);
+      if (!note) return;
+      state.activeNoteId = note.id;
+      document.getElementById('note-editor-heading').textContent = 'Edit Study Note';
+      document.getElementById('note-subject').value = note.subject;
+      populateNoteTopics();
+      if ([...document.getElementById('note-topic').options].some(o => o.value === note.topic)) {
+        document.getElementById('note-topic').value = note.topic;
+      }
+      document.getElementById('note-title').value = note.title;
+      document.getElementById('note-content').value = note.content;
+      document.getElementById('delete-note-btn').classList.remove('hidden');
+      renderNotesList();
+    };
+
+    window.saveCurrentNote = async function() {
+      const subject = document.getElementById('note-subject').value;
+      const topic = document.getElementById('note-topic').value;
+      const title = document.getElementById('note-title').value.trim();
+      const content = document.getElementById('note-content').value.trim();
+
+      if (!title || !content) {
+        return showToast("Please provide both a title and note content.", "warning");
+      }
+
+      const noteData = { subject, topic, title, content, updatedAt: Date.now() };
+
+      if (firebaseEnabled && db && state.user) {
+        try {
+          if (state.activeNoteId) {
+            await updateDoc(doc(db, 'artifacts', appId, 'users', state.user.uid, 'notes', state.activeNoteId), noteData);
+          } else {
+            const ref = await addDoc(collection(db, 'artifacts', appId, 'users', state.user.uid, 'notes'), noteData);
+            state.activeNoteId = ref.id;
+          }
+          showToast("Note saved to cloud!", "success");
+        } catch (err) {
+          showToast("Failed to save note.", "error");
+        }
+      } else {
+        if (state.activeNoteId) {
+          const idx = state.notes.findIndex(n => n.id === state.activeNoteId);
+          if (idx !== -1) state.notes[idx] = { id: state.activeNoteId, ...noteData };
+        } else {
+          const newId = 'note-' + Date.now();
+          state.notes.unshift({ id: newId, ...noteData });
+          state.activeNoteId = newId;
+        }
+        renderNotesList();
+        showToast("Note saved!", "success");
+      }
+      document.getElementById('delete-note-btn').classList.remove('hidden');
+    };
+
+    window.deleteCurrentNote = function() {
+      if (!state.activeNoteId) return;
+      openModal({
+        title: 'Delete Note',
+        message: 'Are you sure you want to permanently delete this study note?',
+        confirmText: 'Delete',
+        onConfirm: async () => {
+          const idToDelete = state.activeNoteId;
+          if (firebaseEnabled && db && state.user) {
+            await deleteDoc(doc(db, 'artifacts', appId, 'users', state.user.uid, 'notes', idToDelete));
+          } else {
+            state.notes = state.notes.filter(n => n.id !== idToDelete);
+          }
+          createNewNote();
+          showToast("Note deleted.", "info");
+        }
+      });
+    };
+
+    window.renderNotesList = function() {
+      const container = document.getElementById('notes-list');
+      const query = (document.getElementById('notes-search').value || '').toLowerCase();
+      const filterSub = document.getElementById('notes-filter-subject').value;
+
+      const filtered = state.notes.filter(n => {
+        const matchSub = filterSub === 'ALL' || n.subject === filterSub;
+        const matchQuery = !query || n.title.toLowerCase().includes(query) || n.content.toLowerCase().includes(query) || n.topic.toLowerCase().includes(query);
+        return matchSub && matchQuery;
+      });
+
+      if (filtered.length === 0) {
+        container.innerHTML = `<div class="text-center py-8 text-xs text-slate-400">No notes found. Create one or use AI to generate revision notes!</div>`;
+        return;
+      }
+
+      container.innerHTML = filtered.map(n => `
+        <button onclick="selectNote('${n.id}')" class="w-full text-left p-3 rounded-xl border transition ${state.activeNoteId === n.id ? 'bg-indigo-50 border-indigo-300' : 'bg-slate-50/70 border-slate-200/70 hover:bg-slate-100'}">
+          <div class="flex items-center justify-between gap-2">
+            <span class="text-[11px] font-semibold text-indigo-600 truncate">${escapeHtml(n.subject)}</span>
+            <span class="text-[10px] text-slate-400">${new Date(n.updatedAt).toLocaleDateString()}</span>
+          </div>
+          <p class="text-sm font-bold text-slate-900 truncate mt-0.5">${escapeHtml(n.title)}</p>
+          <p class="text-xs text-slate-500 truncate mt-0.5">${escapeHtml(n.topic)}</p>
+        </button>
+      `).join('');
+    };
+
+    window.generateAINotes = async function() {
+      const subject = document.getElementById('note-subject').value;
+      const topic = document.getElementById('note-topic').value;
+      const btn = document.getElementById('ai-notes-btn');
+
+      btn.disabled = true;
+      btn.innerHTML = `<i class="fa-solid fa-spinner fa-spin"></i> Generating...`;
+
+      try {
+        const prompt = `Create concise, exam-ready revision notes for a Class ${state.user.studentClass} student on the subject "${subject}", topic "${topic}".
+Include:
+1. Core Concept Summary (3-5 crisp bullet points)
+2. Key Formulas / Definitions / Rules
+3. Common Exam Mistakes to Avoid
+Keep formatting clean using plain text bullets and headings (no markdown code blocks).`;
+
+        const text = await callGeminiAPI({
+          contents: [{ parts: [{ text: prompt }] }],
+          systemInstruction: { parts: [{ text: "You are an expert school teacher creating high-yield revision notes for Classes 6-12." }] }
+        });
+
+        if (!document.getElementById('note-title').value.trim()) {
+          document.getElementById('note-title').value = `${topic} – AI Revision Notes`;
+        }
+        document.getElementById('note-content').value = text.trim();
+        showToast("AI Revision Notes generated! Remember to click Save.", "success");
+      } catch (err) {
+        console.error(err);
+        showToast("Could not generate AI notes right now. Please try again.", "error");
+      } finally {
+        btn.disabled = false;
+        btn.innerHTML = `<i class="fa-solid fa-wand-magic-sparkles"></i><span>AI Generate Revision Notes</span>`;
+      }
+    };
+
+    // =========================================================================
+    // 10. AI QUESTION GENERATION & TIMED QUIZ ENGINE
+    // =========================================================================
+    window.launchQuickQuizFromDashboard = function() {
+      const sub = document.getElementById('dash-quick-subject').value;
+      const topic = document.getElementById('dash-quick-topic').value;
+      const diff = document.getElementById('dash-quick-diff').value;
+      navigate('quiz');
+      resetQuizToSetup();
+      document.getElementById('quiz-subject').value = sub;
+      populateQuizTopics();
+      document.getElementById('quiz-topic').value = topic;
+      document.getElementById('quiz-difficulty').value = diff;
+      document.getElementById('quiz-count').value = '5';
+      startAIQuiz();
+    };
+
+    window.startAIQuiz = async function() {
+      const studentClass = document.getElementById('quiz-class').value;
+      const subject = document.getElementById('quiz-subject').value;
+      const topic = document.getElementById('quiz-topic').value;
+      const difficulty = document.getElementById('quiz-difficulty').value;
+      const count = parseInt(document.getElementById('quiz-count').value, 10);
+
+      const btn = document.getElementById('generate-ai-quiz-btn');
+      btn.disabled = true;
+      btn.innerHTML = `<i class="fa-solid fa-spinner fa-spin"></i> Generating ${count} AI Questions...`;
+
+      try {
+        const prompt = `Generate ${count} multiple-choice questions for a Class ${studentClass} student on Subject: "${subject}", Topic: "${topic}", Difficulty: "${difficulty}".
+Each question must have 4 clear options, the exact 0-based correctIndex (0 to 3), and a concise step-by-step explanation.`;
+
+        const payload = {
+          contents: [{ parts: [{ text: prompt }] }],
+          generationConfig: {
+            responseMimeType: "application/json",
+            responseSchema: {
+              type: "ARRAY",
+              items: {
+                type: "OBJECT",
+                properties: {
+                  question: { type: "STRING" },
+                  options: { type: "ARRAY", items: { type: "STRING" } },
+                  correctIndex: { type: "INTEGER" },
+                  explanation: { type: "STRING" }
+                },
+                required: ["question", "options", "correctIndex", "explanation"]
+              }
+            }
+          }
+        };
+
+        const jsonText = await callGeminiAPI(payload);
+        const questions = JSON.parse(jsonText);
+        if (!Array.isArray(questions) || questions.length === 0) throw new Error("Invalid quiz format");
+
+        launchQuizSession({ subject, topic, difficulty, questions, minutes: count });
+      } catch (err) {
+        console.error("AI Quiz Error:", err);
+        showToast("AI generation timed out. Starting built-in practice test instead.", "warning");
+        startBuiltInPracticeQuiz();
+      } finally {
+        btn.disabled = false;
+        btn.innerHTML = `<i class="fa-solid fa-sparkles"></i><span>Generate AI Quiz (Gemini)</span>`;
+      }
+    };
+
+    window.startBuiltInPracticeQuiz = function() {
+      const subject = document.getElementById('quiz-subject').value || 'General';
+      const topic = document.getElementById('quiz-topic').value || 'Mixed Practice';
+      const difficulty = document.getElementById('quiz-difficulty').value || 'Medium';
+      launchQuizSession({
+        subject,
+        topic,
+        difficulty,
+        questions: BUILTIN_QUESTIONS,
+        minutes: 5
+      });
+    };
+
+    function launchQuizSession({ subject, topic, difficulty, questions, minutes }) {
+      if (state.activeQuiz?.timerInterval) clearInterval(state.activeQuiz.timerInterval);
+
+      const totalSeconds = minutes * 60;
+      state.activeQuiz = {
+        subject,
+        topic,
+        difficulty,
+        questions,
+        answers: new Array(questions.length).fill(null),
+        flagged: new Array(questions.length).fill(false),
+        currentIdx: 0,
+        totalTime: totalSeconds,
+        timeLeft: totalSeconds,
+        timerInterval: null
+      };
+
+      document.getElementById('quiz-setup-panel').classList.add('hidden');
+      document.getElementById('quiz-result-panel').classList.add('hidden');
+      document.getElementById('quiz-active-panel').classList.remove('hidden');
+      document.getElementById('active-quiz-badge').textContent = `${subject} • ${topic} (${difficulty})`;
+
+      renderActiveQuestion();
+      startQuizTimer();
+    }
+
+    function startQuizTimer() {
+      updateTimerDisplay();
+      state.activeQuiz.timerInterval = setInterval(() => {
+        state.activeQuiz.timeLeft--;
+        updateTimerDisplay();
+        if (state.activeQuiz.timeLeft <= 0) {
+          clearInterval(state.activeQuiz.timerInterval);
+          showToast("Time's up! Submitting your test automatically.", "warning");
+          evaluateAndSubmitQuiz();
+        }
+      }, 1000);
+    }
+
+    function updateTimerDisplay() {
+      const t = Math.max(0, state.activeQuiz.timeLeft);
+      const mins = String(Math.floor(t / 60)).padStart(2, '0');
+      const secs = String(t % 60).padStart(2, '0');
+      document.getElementById('quiz-timer').textContent = `${mins}:${secs}`;
+      const box = document.getElementById('quiz-timer-box');
+      if (t <= 60) {
+        box.className = 'flex items-center gap-2 px-4 py-2 rounded-xl bg-rose-50 text-rose-700 border border-rose-200 font-mono font-bold text-sm animate-pulse';
+      }
+    }
+
+    function renderActiveQuestion() {
+      const qz = state.activeQuiz;
+      const idx = qz.currentIdx;
+      const q = qz.questions[idx];
+      const total = qz.questions.length;
+
+      document.getElementById('active-quiz-progress-text').textContent = `Question ${idx + 1} of ${total}`;
+      document.getElementById('q-number-label').textContent = `Question ${idx + 1}`;
+      document.getElementById('quiz-progress-bar').style.width = `${((idx + 1) / total) * 100}%`;
+      document.getElementById('q-text').textContent = q.question;
+
+      const flagBtn = document.getElementById('flag-btn');
+      if (qz.flagged[idx]) {
+        flagBtn.className = 'text-xs font-semibold px-3 py-1.5 rounded-lg border border-amber-300 bg-amber-50 text-amber-700 transition';
+        flagBtn.innerHTML = `<i class="fa-solid fa-flag mr-1"></i> Flagged`;
+      } else {
+        flagBtn.className = 'text-xs font-semibold px-3 py-1.5 rounded-lg border border-slate-200 text-slate-600 hover:bg-amber-50 hover:text-amber-700 transition';
+        flagBtn.innerHTML = `<i class="fa-regular fa-flag mr-1"></i> Flag for Review`;
+      }
+
+      const optionsEl = document.getElementById('q-options');
+      const letters = ['A', 'B', 'C', 'D'];
+      optionsEl.innerHTML = q.options.map((opt, oIdx) => {
+        const selected = qz.answers[idx] === oIdx;
+        return `
+          <button onclick="selectAnswer(${oIdx})" class="w-full text-left p-4 rounded-xl border-2 transition flex items-center gap-3 ${selected ? 'border-indigo-600 bg-indigo-50/70 text-indigo-900' : 'border-slate-200 hover:border-indigo-300 hover:bg-slate-50 text-slate-700'}">
+            <span class="w-7 h-7 rounded-lg flex items-center justify-center text-xs font-bold shrink-0 ${selected ? 'bg-indigo-600 text-white' : 'bg-slate-100 text-slate-600'}">${letters[oIdx] || oIdx + 1}</span>
+            <span class="text-sm font-medium">${escapeHtml(opt)}</span>
+          </button>
+        `;
+      }).join('');
+
+      document.getElementById('prev-q-btn').disabled = idx === 0;
+      document.getElementById('prev-q-btn').classList.toggle('opacity-40', idx === 0);
+      document.getElementById('next-q-btn').innerHTML = idx === total - 1
+        ? `Review & Submit <i class="fa-solid fa-check ml-1.5"></i>`
+        : `Next <i class="fa-solid fa-arrow-right ml-1.5"></i>`;
+
+      renderQuestionPalette();
+    }
+
+    function renderQuestionPalette() {
+      const qz = state.activeQuiz;
+      const palette = document.getElementById('q-palette');
+      palette.innerHTML = qz.questions.map((_, i) => {
+        let cls = 'bg-slate-100 text-slate-600 hover:bg-slate-200';
+        if (qz.flagged[i]) cls = 'bg-amber-400 text-white';
+        else if (qz.answers[i] !== null) cls = 'bg-emerald-500 text-white';
+        const ring = i === qz.currentIdx ? 'ring-2 ring-indigo-600 ring-offset-1' : '';
+        return `<button onclick="jumpToQuestion(${i})" class="h-9 rounded-lg text-xs font-bold transition ${cls} ${ring}">${i + 1}</button>`;
+      }).join('');
+    }
+
+    window.selectAnswer = function(oIdx) {
+      state.activeQuiz.answers[state.activeQuiz.currentIdx] = oIdx;
+      renderActiveQuestion();
+    };
+
+    window.toggleFlagQuestion = function() {
+      const idx = state.activeQuiz.currentIdx;
+      state.activeQuiz.flagged[idx] = !state.activeQuiz.flagged[idx];
+      renderActiveQuestion();
+    };
+
+    window.changeQuestion = function(delta) {
+      const qz = state.activeQuiz;
+      if (delta === 1 && qz.currentIdx === qz.questions.length - 1) {
+        confirmSubmitQuiz();
+        return;
+      }
+      qz.currentIdx = Math.max(0, Math.min(qz.questions.length - 1, qz.currentIdx + delta));
+      renderActiveQuestion();
+    };
+
+    window.jumpToQuestion = function(idx) {
+      state.activeQuiz.currentIdx = idx;
+      renderActiveQuestion();
+    };
+
+    window.confirmSubmitQuiz = function() {
+      const unanswered = state.activeQuiz.answers.filter(a => a === null).length;
+      const msg = unanswered > 0
+        ? `You have ${unanswered} unanswered question(s). Submit the test now for evaluation?`
+        : `All questions answered! Submit your test now for instant grading?`;
+      openModal({
+        title: 'Submit Test',
+        message: msg,
+        confirmText: 'Submit & Grade',
+        onConfirm: evaluateAndSubmitQuiz
+      });
+    };
+
+    async function evaluateAndSubmitQuiz() {
+      const qz = state.activeQuiz;
+      if (!qz) return;
+      clearInterval(qz.timerInterval);
+
+      let correctCount = 0;
+      qz.questions.forEach((q, i) => {
+        if (qz.answers[i] === q.correctIndex) correctCount++;
+      });
+
+      const total = qz.questions.length;
+      const percentage = Math.round((correctCount / total) * 100);
+      const timeTakenSec = qz.totalTime - qz.timeLeft;
+
+      const record = {
+        subject: qz.subject,
+        topic: qz.topic,
+        difficulty: qz.difficulty,
+        score: correctCount,
+        total,
+        percentage,
+        timeTakenSec,
+        timestamp: Date.now()
+      };
+
+      // Save to Firestore or local state
+      if (firebaseEnabled && db && state.user) {
+        try {
+          await addDoc(collection(db, 'artifacts', appId, 'users', state.user.uid, 'quizzes'), record);
+        } catch (err) {
+          console.error("Failed to save quiz result:", err);
+        }
+      } else {
+        state.quizHistory.unshift({ id: 'qz-' + Date.now(), ...record });
+        refreshAllMetricsAndViews();
+      }
+
+      renderQuizResults(qz, record);
+    }
+
+    function renderQuizResults(qz, record) {
+      document.getElementById('quiz-active-panel').classList.add('hidden');
+      document.getElementById('quiz-result-panel').classList.remove('hidden');
+
+      const mins = Math.floor(record.timeTakenSec / 60);
+      const secs = record.timeTakenSec % 60;
+      document.getElementById('result-percent').textContent = `${record.percentage}%`;
+      document.getElementById('result-meta').textContent = `${record.subject} • ${record.topic}`;
+      document.getElementById('result-stats').textContent = `Score: ${record.score}/${record.total} • Time Taken: ${mins}m ${secs}s`;
+
+      const circle = document.getElementById('result-circle');
+      const headline = document.getElementById('result-headline');
+      if (record.percentage >= 80) {
+        circle.className = 'w-20 h-20 rounded-2xl bg-emerald-50 border-2 border-emerald-500 text-emerald-700 flex flex-col items-center justify-center shrink-0';
+        headline.textContent = 'Excellent Mastery!';
+      } else if (record.percentage >= 60) {
+        circle.className = 'w-20 h-20 rounded-2xl bg-amber-50 border-2 border-amber-500 text-amber-700 flex flex-col items-center justify-center shrink-0';
+        headline.textContent = 'Good Effort! Keep Practicing.';
+      } else {
+        circle.className = 'w-20 h-20 rounded-2xl bg-rose-50 border-2 border-rose-500 text-rose-700 flex flex-col items-center justify-center shrink-0';
+        headline.textContent = 'Needs Focus – Added to Weak Topics';
+      }
+
+      const reviewList = document.getElementById('result-review-list');
+      reviewList.innerHTML = qz.questions.map((q, i) => {
+        const userAns = qz.answers[i];
+        const isCorrect = userAns === q.correctIndex;
+        const userText = userAns !== null ? q.options[userAns] : 'Not Answered';
+        const correctText = q.options[q.correctIndex];
+
+        return `
+          <div class="bg-white rounded-2xl border ${isCorrect ? 'border-emerald-200' : 'border-rose-200'} p-5 shadow-2xs">
+            <div class="flex items-start justify-between gap-3">
+              <p class="font-bold text-slate-900 text-sm sm:text-base">Q${i + 1}. ${escapeHtml(q.question)}</p>
+              <span class="shrink-0 text-xs font-bold px-2.5 py-1 rounded-lg ${isCorrect ? 'bg-emerald-50 text-emerald-700' : 'bg-rose-50 text-rose-700'}">
+                ${isCorrect ? 'Correct' : 'Incorrect'}
+              </span>
+            </div>
+            <div class="mt-3 grid grid-cols-1 sm:grid-cols-2 gap-2 text-xs">
+              <div class="p-2.5 rounded-xl ${isCorrect ? 'bg-emerald-50 text-emerald-800' : 'bg-rose-50 text-rose-800'}">
+                <span class="font-semibold">Your Answer:</span> ${escapeHtml(userText)}
+              </div>
+              <div class="p-2.5 rounded-xl bg-emerald-50 text-emerald-800">
+                <span class="font-semibold">Correct Answer:</span> ${escapeHtml(correctText)}
+              </div>
+            </div>
+            <p class="text-xs text-slate-600 mt-3 leading-relaxed">
+              <span class="font-semibold text-slate-800">Explanation:</span> ${escapeHtml(q.explanation)}
+            </p>
+            ${!isCorrect ? `
+              <div class="mt-3 pt-3 border-t border-slate-100">
+                <button onclick="explainMistakeWithAI(${i})" class="inline-flex items-center gap-1.5 text-xs font-semibold px-3 py-1.5 rounded-lg bg-indigo-50 text-indigo-700 hover:bg-indigo-100 transition">
+                  <i class="fa-solid fa-robot"></i> Explain This Mistake Step-by-Step with AI
+                </button>
+              </div>
+            ` : ''}
+          </div>
+        `;
+      }).join('');
+    }
+
+    window.resetQuizToSetup = function() {
+      if (state.activeQuiz?.timerInterval) clearInterval(state.activeQuiz.timerInterval);
+      document.getElementById('quiz-active-panel').classList.add('hidden');
+      document.getElementById('quiz-result-panel').classList.add('hidden');
+      document.getElementById('quiz-setup-panel').classList.remove('hidden');
+    };
+
+    // =========================================================================
+    // 11. ANALYTICS, WEAK TOPICS & DASHBOARD METRICS
+    // =========================================================================
+    function computeAnalytics() {
+      const history = state.quizHistory;
+      const totalTests = history.length;
+      const overallAccuracy = totalTests
+        ? Math.round(history.reduce((acc, q) => acc + q.percentage, 0) / totalTests)
+        : 0;
+
+      // Subject-wise aggregation
+      const subjectMap = {};
+      const topicMap = {};
+      history.forEach(q => {
+        if (!subjectMap[q.subject]) subjectMap[q.subject] = { sum: 0, count: 0 };
+        subjectMap[q.subject].sum += q.percentage;
+        subjectMap[q.subject].count++;
+
+        const tKey = `${q.subject}|||${q.topic}`;
+        if (!topicMap[tKey]) topicMap[tKey] = { subject: q.subject, topic: q.topic, sum: 0, count: 0 };
+        topicMap[tKey].sum += q.percentage;
+        topicMap[tKey].count++;
+      });
+
+      const subjectStats = Object.entries(subjectMap).map(([subject, v]) => ({
+        subject,
+        avg: Math.round(v.sum / v.count),
+        attempts: v.count
+      }));
+
+      const topicStats = Object.values(topicMap).map(v => ({
+        subject: v.subject,
+        topic: v.topic,
+        avg: Math.round(v.sum / v.count),
+        attempts: v.count
+      })).sort((a, b) => a.avg - b.avg);
+
+      const weakTopics = topicStats.filter(t => t.avg < 60);
+
+      return { totalTests, overallAccuracy, subjectStats, topicStats, weakTopics };
+    }
+
+    function refreshAllMetricsAndViews() {
+      const { totalTests, overallAccuracy, weakTopics } = computeAnalytics();
+
+      // Update Dashboard KPIs
+      document.getElementById('kpi-accuracy').textContent = totalTests ? `${overallAccuracy}%` : '--%';
+      document.getElementById('kpi-tests').textContent = totalTests;
+      document.getElementById('kpi-streak').textContent = `${state.user?.streak || 1} Day${(state.user?.streak || 1) > 1 ? 's' : ''}`;
+      document.getElementById('kpi-weak').textContent = weakTopics.length;
+
+      // Sidebar badge
+      const badge = document.getElementById('nav-weak-badge');
+      if (weakTopics.length > 0) {
+        badge.textContent = weakTopics.length;
+        badge.classList.remove('hidden');
+      } else {
+        badge.classList.add('hidden');
+      }
+
+      // Dashboard Weak Topics list
+      const dashWeak = document.getElementById('dash-weak-list');
+      if (weakTopics.length === 0) {
+        dashWeak.innerHTML = `<div class="text-sm text-slate-500 bg-emerald-50/60 border border-emerald-200/70 rounded-xl p-4 flex items-center gap-2.5"><i class="fa-solid fa-circle-check text-emerald-600"></i> No weak topics detected yet! Take a quiz to evaluate your mastery.</div>`;
+      } else {
+        dashWeak.innerHTML = weakTopics.slice(0, 3).map(w => `
+          <div class="flex items-center justify-between gap-3 p-3 rounded-xl bg-rose-50/70 border border-rose-200/70">
+            <div class="min-w-0">
+              <p class="text-sm font-bold text-slate-900 truncate">${escapeHtml(w.topic)}</p>
+              <p class="text-xs text-rose-700 font-medium">${escapeHtml(w.subject)} • ${w.avg}% Avg Accuracy</p>
+            </div>
+            <button onclick="practiceWeakTopic('${escapeHtml(w.subject)}', '${escapeHtml(w.topic)}')" class="shrink-0 px-3 py-1.5 rounded-lg bg-rose-600 hover:bg-rose-700 text-white text-xs font-semibold transition">
+              Practice Now
+            </button>
+          </div>
+        `).join('');
+      }
+
+      // Dashboard Recent Activity
+      const dashRecent = document.getElementById('dash-recent-list');
+      if (state.quizHistory.length === 0) {
+        dashRecent.innerHTML = `<p class="text-sm text-slate-400 py-3">No quizzes completed yet. Launch your first AI quiz!</p>`;
+      } else {
+        dashRecent.innerHTML = state.quizHistory.slice(0, 4).map(q => `
+          <div class="flex items-center justify-between gap-3 p-3 rounded-xl bg-slate-50 border border-slate-200/70">
+            <div class="min-w-0">
+              <p class="text-sm font-semibold text-slate-900 truncate">${escapeHtml(q.topic)}</p>
+              <p class="text-xs text-slate-500">${escapeHtml(q.subject)} • ${new Date(q.timestamp).toLocaleDateString()}</p>
+            </div>
+            <span class="shrink-0 text-xs font-bold px-2.5 py-1 rounded-lg ${q.percentage >= 80 ? 'bg-emerald-100 text-emerald-700' : q.percentage >= 60 ? 'bg-amber-100 text-amber-700' : 'bg-rose-100 text-rose-700'}">
+              ${q.score}/${q.total} (${q.percentage}%)
+            </span>
+          </div>
+        `).join('');
+      }
+    }
+
+    function renderAnalyticsCharts() {
+      const { subjectStats, topicStats } = computeAnalytics();
+
+      // 1. Subject-Wise Bar Chart
+      const subCtx = document.getElementById('subject-chart').getContext('2d');
+      if (subjectChartInstance) subjectChartInstance.destroy();
+      subjectChartInstance = new Chart(subCtx, {
+        type: 'bar',
+        data: {
+          labels: subjectStats.length ? subjectStats.map(s => s.subject) : ['No Data'],
+          datasets: [{
+            label: 'Accuracy (%)',
+            data: subjectStats.length ? subjectStats.map(s => s.avg) : [0],
+            backgroundColor: '#4f46e5',
+            borderRadius: 8,
+            maxBarThickness: 42
+          }]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          scales: { y: { beginAtZero: true, max: 100 } },
+          plugins: { legend: { display: false } }
+        }
+      });
+
+      // 2. Score Trend Line Chart
+      const chronological = [...state.quizHistory].reverse().slice(-10);
+      const trendCtx = document.getElementById('trend-chart').getContext('2d');
+      if (trendChartInstance) trendChartInstance.destroy();
+      trendChartInstance = new Chart(trendCtx, {
+        type: 'line',
+        data: {
+          labels: chronological.length ? chronological.map((_, i) => `Test ${i + 1}`) : ['No Data'],
+          datasets: [{
+            label: 'Score (%)',
+            data: chronological.length ? chronological.map(q => q.percentage) : [0],
+            borderColor: '#10b981',
+            backgroundColor: 'rgba(16, 185, 129, 0.12)',
+            fill: true,
+            tension: 0.35,
+            pointRadius: 4
+          }]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          scales: { y: { beginAtZero: true, max: 100 } },
+          plugins: { legend: { display: false } }
+        }
+      });
+
+      // 3. Topic Mastery List
+      const masteryEl = document.getElementById('topic-mastery-list');
+      if (topicStats.length === 0) {
+        masteryEl.innerHTML = `<p class="text-sm text-slate-400 col-span-full">Complete at least one quiz to see your topic-wise mastery breakdown.</p>`;
+      } else {
+        masteryEl.innerHTML = topicStats.map(t => {
+          const barColor = t.avg >= 80 ? 'bg-emerald-500' : t.avg >= 60 ? 'bg-amber-500' : 'bg-rose-500';
+          return `
+            <div class="p-4 rounded-xl bg-slate-50 border border-slate-200/70">
+              <div class="flex items-center justify-between text-xs mb-1.5">
+                <span class="font-bold text-slate-800 truncate">${escapeHtml(t.topic)}</span>
+                <span class="font-bold text-slate-700">${t.avg}%</span>
+              </div>
+              <div class="w-full h-2 bg-slate-200 rounded-full overflow-hidden">
+                <div class="h-full ${barColor} rounded-full" style="width: ${t.avg}%"></div>
+              </div>
+              <p class="text-[11px] text-slate-500 mt-1.5">${escapeHtml(t.subject)} • ${t.attempts} attempt(s)</p>
+            </div>
+          `;
+        }).join('');
+      }
+    }
+
+    function renderWeakTopicsView() {
+      const { weakTopics } = computeAnalytics();
+      const container = document.getElementById('weak-topics-full-list');
+
+      if (weakTopics.length === 0) {
+        container.innerHTML = `
+          <div class="col-span-full bg-white rounded-2xl border border-emerald-200 p-8 text-center">
+            <div class="w-12 h-12 rounded-2xl bg-emerald-50 text-emerald-600 flex items-center justify-center mx-auto mb-3">
+              <i class="fa-solid fa-award text-2xl"></i>
+            </div>
+            <h3 class="font-bold text-slate-900">All Clear!</h3>
+            <p class="text-sm text-slate-500 mt-1">You currently have no topics below 60% accuracy. Keep taking quizzes to test yourself.</p>
+          </div>`;
+        return;
+      }
+
+      container.innerHTML = weakTopics.map(w => `
+        <div class="bg-white rounded-2xl border border-rose-200 p-5 shadow-2xs flex flex-col justify-between gap-4">
+          <div>
+            <div class="flex items-center justify-between">
+              <span class="text-xs font-semibold text-rose-700 bg-rose-50 px-2.5 py-1 rounded-lg">${escapeHtml(w.subject)}</span>
+              <span class="text-sm font-extrabold text-rose-600">${w.avg}% Accuracy</span>
+            </div>
+            <h3 class="font-bold text-slate-900 mt-2.5">${escapeHtml(w.topic)}</h3>
+            <p class="text-xs text-slate-500 mt-1">Based on ${w.attempts} quiz attempt(s). Recommended: Review notes & retake a 5-question practice test.</p>
+          </div>
+          <div class="flex gap-2">
+            <button onclick="practiceWeakTopic('${escapeHtml(w.subject)}', '${escapeHtml(w.topic)}')" class="flex-1 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-semibold transition">
+              <i class="fa-solid fa-play mr-1"></i> Practice Now
+            </button>
+            <button onclick="quickActionTopic('notes', '${escapeHtml(w.subject)}', '${escapeHtml(w.topic)}')" class="px-3.5 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-semibold transition">
+              Revise Notes
+            </button>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    window.practiceWeakTopic = function(subject, topic) {
+      navigate('quiz');
+      resetQuizToSetup();
+      document.getElementById('quiz-subject').value = subject;
+      populateQuizTopics();
+      const topicSelect = document.getElementById('quiz-topic');
+      if (![...topicSelect.options].some(o => o.value === topic)) {
+        const opt = document.createElement('option');
+        opt.value = topic;
+        opt.textContent = topic;
+        topicSelect.appendChild(opt);
+      }
+      topicSelect.value = topic;
+      document.getElementById('quiz-difficulty').value = 'Easy';
+      document.getElementById('quiz-count').value = '5';
+      startAIQuiz();
+    };
+
+    window.generateAIStudyPlan = async function() {
+      const { weakTopics, overallAccuracy } = computeAnalytics();
+      const btn = document.getElementById('ai-study-plan-btn');
+      btn.disabled = true;
+      btn.innerHTML = `<i class="fa-solid fa-spinner fa-spin"></i> Creating Plan...`;
+
+      try {
+        const weakSummary = weakTopics.length
+          ? weakTopics.map(w => `${w.subject} - ${w.topic} (${w.avg}%)`).join(', ')
+          : 'No weak topics yet (general exam preparation)';
+
+        const prompt = `Create a practical, motivating 5-day study plan for a Class ${state.user.studentClass} student.
+Overall Accuracy: ${overallAccuracy}%
+Weak Topics needing focus: ${weakSummary}
+Include daily 45-minute study blocks, active recall tips, and quiz targets. Keep it clear and concise.`;
+
+        const plan = await callGeminiAPI({
+          contents: [{ parts: [{ text: prompt }] }],
+          systemInstruction: { parts: [{ text: "You are an encouraging academic coach for school students (Classes 6-12)." }] }
+        });
+
+        document.getElementById('ai-study-plan-content').textContent = plan.trim();
+        document.getElementById('ai-study-plan-box').classList.remove('hidden');
+        showToast("Personalized AI Study Plan ready!", "success");
+      } catch (err) {
+        showToast("Could not generate study plan right now.", "error");
+      } finally {
+        btn.disabled = false;
+        btn.innerHTML = `<i class="fa-solid fa-wand-magic-sparkles"></i><span>Generate AI Study Plan</span>`;
+      }
+    };
+
+    // =========================================================================
+    // 12. AI STUDY ASSISTANT & "EXPLAIN THIS MISTAKE"
+    // =========================================================================
+    function initChatWelcome() {
+      if (state.chatHistory.length === 0) {
+        state.chatHistory.push({
+          role: 'model',
+          text: `Hi ${state.user.name}! I'm your SmartStudy AI Tutor for Class ${state.user.studentClass}. Ask me to explain any concept, formula, or mistake from your quizzes.`
+        });
+      }
+      renderChatMessages();
+    }
+
+    function renderChatMessages() {
+      const container = document.getElementById('chat-messages');
+      container.innerHTML = state.chatHistory.map(m => {
+        const isUser = m.role === 'user';
+        return `
+          <div class="flex ${isUser ? 'justify-end' : 'justify-start'}">
+            <div class="max-w-[85%] sm:max-w-[75%] rounded-2xl px-4 py-3 text-sm leading-relaxed whitespace-pre-wrap ${isUser ? 'bg-indigo-600 text-white rounded-br-sm' : 'bg-white border border-slate-200 text-slate-800 rounded-bl-sm shadow-2xs'}">
+              ${escapeHtml(m.text)}
+            </div>
+          </div>
+        `;
+      }).join('');
+      container.scrollTop = container.scrollHeight;
+    }
+
+    window.clearChat = function() {
+      state.chatHistory = [];
+      initChatWelcome();
+    };
+
+    window.sendQuickPrompt = function(text) {
+      document.getElementById('chat-input').value = text;
+      document.getElementById('chat-form').dispatchEvent(new Event('submit'));
+    };
+
+    window.explainMistakeWithAI = function(qIdx) {
+      const qz = state.activeQuiz;
+      if (!qz) return;
+      const q = qz.questions[qIdx];
+      const userAns = qz.answers[qIdx] !== null ? q.options[qz.answers[qIdx]] : 'No answer selected';
+      const correctAns = q.options[q.correctIndex];
+
+      navigate('assistant');
+      const prompt = `I got this Class ${state.user.studentClass} (${qz.subject} - ${qz.topic}) question wrong:\n\nQuestion: ${q.question}\nMy Answer: ${userAns}\nCorrect Answer: ${correctAns}\n\nPlease explain step-by-step why the correct answer is right and how I can avoid this mistake next time.`;
+      sendChatMessage(prompt);
+    };
+
+    document.getElementById('chat-form').addEventListener('submit', (e) => {
+      e.preventDefault();
+      const input = document.getElementById('chat-input');
+      const text = input.value.trim();
+      if (!text) return;
+      input.value = '';
+      sendChatMessage(text);
+    });
+
+    async function sendChatMessage(userText) {
+      state.chatHistory.push({ role: 'user', text: userText });
+      state.chatHistory.push({ role: 'model', text: 'Thinking...' });
+      renderChatMessages();
+
+      const sendBtn = document.getElementById('chat-send-btn');
+      sendBtn.disabled = true;
+
+      try {
+        const reply = await callGeminiAPI({
+          contents: [{ parts: [{ text: userText }] }],
+          systemInstruction: {
+            parts: [{
+              text: `You are SmartStudy AI Tutor, a friendly, clear, and patient teacher for a Class ${state.user.studentClass} school student. Explain concepts step-by-step using simple language and examples.`
+            }]
+          }
+        });
+        state.chatHistory[state.chatHistory.length - 1].text = reply.trim();
+      } catch (err) {
+        state.chatHistory[state.chatHistory.length - 1].text = "Sorry, I couldn't connect to the AI tutor right now. Please try again in a moment.";
+      } finally {
+        sendBtn.disabled = false;
+        renderChatMessages();
+      }
+    }
+  </script>
+</body>
+</html>
